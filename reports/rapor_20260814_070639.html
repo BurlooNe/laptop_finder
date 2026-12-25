@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laptop Benzerlik Raporu</title><style>
+:root{--bg:#0d0f16;--card:#171a24;--card2:#1e2230;--border:#2a2f42;
+--accent:#7c6cff;--green:#4ade80;--yellow:#facc15;--text:#e4e8f0;
+--muted:#6b7590;--red:#f87171;--hyb:#a3e635}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);
+font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+line-height:1.55;padding:18px;font-size:14px}
+h1{font-size:1.55rem;color:var(--accent);margin-bottom:2px;font-weight:700}
+h2{font-size:1.05rem;margin-bottom:14px;font-weight:600}
+h3{font-size:.9rem;margin-bottom:8px;color:var(--muted);font-weight:600;
+text-transform:uppercase;letter-spacing:.5px}
+.meta{color:var(--muted);font-size:.83rem;margin-bottom:20px}
+.meta span{margin-right:18px}
+.card{background:var(--card);border:1px solid var(--border);
+border-radius:14px;padding:20px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:9px}
+.feat{font-size:.82rem;padding:7px 10px;background:var(--card2);
+border-radius:7px;border-left:2px solid var(--accent)}
+.feat .k{color:var(--muted);font-size:.76rem;display:block}
+.feat .v{font-weight:600}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.chip{background:var(--card2);border-radius:8px;padding:6px 13px;font-size:.79rem}
+.chip .l{color:var(--muted)}.chip .v{color:var(--green);font-weight:700}
+.wchip{background:var(--card2);border:1px solid var(--border);border-radius:16px;
+padding:4px 12px;font-size:.76rem;margin:3px;display:inline-block}
+.wchip b{color:var(--accent)}
+.mchip{background:#252a3d;border:1px solid var(--accent);border-radius:16px;
+padding:4px 12px;font-size:.76rem;margin:3px;display:inline-block}
+.mchip .f{color:var(--muted);font-family:Consolas,monospace;font-size:.7rem}
+
+/* ── Ana tablo — tek ekrana sığacak şekilde sıkıştırılmış ── */
+/* ── Ana tablo — kompakt ama esnek ── */
+table{width:100%;border-collapse:collapse;font-size:.79rem}
+th{background:#1a1e2c;color:var(--muted);text-align:left;padding:7px 6px;
+border-bottom:1px solid var(--border);font-size:.67rem;white-space:nowrap;
+text-transform:uppercase;letter-spacing:.2px}
+td{padding:7px 6px;border-bottom:1px solid #1a1e2c;vertical-align:middle}
+tbody tr.row:hover td{background:#1a1e2c}
+
+/* Ürün adı tek satırda kalsın, taşarsa ... ile kesilsin */
+#t td:nth-child(2){max-width:290px;overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+/* Skor sütunu — daire + sayı, dar */
+#t th:nth-child(3),#t td:nth-child(3){white-space:nowrap;width:78px}
+/* İşlemci sütunu — tam ad sığsın */
+#t td:nth-child(9){max-width:190px;overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+/* Model + hibrit sütunları dar ve ortalı */
+#t th:nth-child(n+10),#t td:nth-child(n+10){text-align:center;padding:7px 3px}
+.tbl-wrap{overflow-x:auto;border-radius:8px}
+
+/* Skor göstergesi — renkli daire + sayı (çubuk yerine, yer tasarrufu) */
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;
+margin-right:6px;vertical-align:middle;
+box-shadow:0 0 0 2px rgba(255,255,255,.05)}
+.sc{font-weight:700;white-space:nowrap;font-size:.78rem;vertical-align:middle}
+.mini{font-size:.7rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hyb-cell{font-size:.7rem;white-space:nowrap;
+font-variant-numeric:tabular-nums;background:#161d15;text-align:center}
+.rank{color:var(--muted);font-weight:700;white-space:nowrap;font-size:.72rem}
+.price{color:var(--yellow);font-weight:600;white-space:nowrap;font-size:.72rem}
+.list-price{color:#6b7590;text-decoration:line-through;
+font-size:.62rem;display:block;line-height:1.1}
+.disc-badge{background:#4ade80;color:#0d0f16;border-radius:3px;
+padding:0 3px;font-size:.58rem;font-weight:700;margin-left:3px}
+.local-rank{display:none;background:var(--accent);color:#fff;
+border-radius:8px;padding:0 5px;font-size:.62rem;font-weight:700;
+margin-left:3px;vertical-align:middle}
+
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+details summary{cursor:pointer;color:var(--accent);font-size:.78rem;
+padding:3px 0;list-style:none;user-select:none}
+details summary::-webkit-details-marker{display:none}
+details summary:before{content:'▸ ';transition:.2s}
+details[open] summary:before{content:'▾ '}
+
+/* ── Detay tablosu — genişleyebilir ── */
+.dbox{margin:10px 0 14px 0;background:#12151f;border-radius:8px;
+padding:14px;border:1px solid var(--border);overflow-x:auto}
+.dbox table{font-size:.76rem;margin-bottom:14px;table-layout:auto;width:auto;
+min-width:100%}
+.dbox th{background:transparent;padding:5px 9px;font-size:.68rem;
+white-space:nowrap}
+.dbox td{padding:5px 9px;border-bottom:1px solid #1a1e2c;white-space:nowrap}
+.dbox h4{font-size:.75rem;color:var(--muted);margin:0 0 8px 0;
+text-transform:uppercase;letter-spacing:.4px}
+.cname{color:var(--text);font-weight:600}
+.cw{color:var(--muted);font-size:.72rem}
+
+input{background:var(--card2);border:1px solid var(--border);color:var(--text);
+border-radius:8px;padding:9px 14px;width:300px;font-size:.85rem;outline:none}
+input:focus{border-color:var(--accent)}
+.note{font-size:.77rem;color:var(--muted);margin-top:12px;line-height:1.7}
+.note b{color:var(--text)}
+footer{margin-top:30px;color:var(--muted);font-size:.78rem;text-align:center}
+.formula{background:#12151f;border-radius:8px;padding:12px 16px;
+font-family:'Consolas',monospace;font-size:.78rem;color:var(--muted);
+margin-top:10px;line-height:1.8;border:1px solid var(--border)}
+.formula b{color:var(--accent)}
+
+th.sortable{cursor:pointer;user-select:none;transition:.15s}
+th.sortable:hover{background:#242a3d;color:var(--accent)}
+th.sortable:after{content:'⇅';opacity:.25;font-size:.8em;margin-left:1px}
+th.sorted-desc{color:var(--accent);background:#242a3d}
+th.sorted-desc:after{content:'▼';opacity:1}
+th.sorted-asc{color:var(--accent);background:#242a3d}
+th.sorted-asc:after{content:'▲';opacity:1}
+th.hybrid-col{background:#1f2a1e;color:var(--hyb)}
+th.sortable.hybrid-col:hover{background:#25321f;color:var(--green)}
+th.hybrid-col.sorted-desc,th.hybrid-col.sorted-asc{
+background:#25321f;color:var(--green)}
+.col-group{font-size:.6rem;letter-spacing:.4px;text-align:center;
+padding:3px 0;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.grp-model{background:#1a1e2c;color:var(--accent)}
+.grp-hybrid{background:#1f2a1e;color:var(--hyb)}
+.grp-none{background:transparent}
+
+#sortinfo{display:none;background:#1a1e2c;border-left:3px solid var(--accent);
+border-radius:6px;padding:9px 14px;font-size:.8rem;margin-bottom:12px}
+.sorthint{font-size:.77rem;color:var(--muted);margin-bottom:10px}
+.sorthint b{color:var(--accent)}
+.warnbox{background:#2d2410;border-left:3px solid #facc15;border-radius:6px;
+padding:11px 15px;font-size:.79rem;color:#e4e8f0;margin-bottom:14px;
+line-height:1.65}
+.warnbox b{color:#facc15}
+.spread{display:flex;gap:18px;flex-wrap:wrap;font-size:.78rem;
+color:var(--muted);margin-top:8px}
+.spread b{color:var(--text)}
+.legend{font-size:.7rem;color:var(--muted);margin-top:8px;line-height:1.8}
+.legend code{background:#1e2230;border-radius:3px;padding:1px 5px;
+color:var(--text);font-size:.68rem}
+</style></head><body>
+
+<h1>Gaming Laptop Benzerlik Raporu</h1>
+<div class="meta">
+<span>14.08.2026 07:06:39</span>
+<span>7 model</span>
+<span>6 metrik</span>
+<span>7 parça</span>
+<span>560 ürün tarandı</span>
+<span>10 sonuç</span>
+<span style="color:#4ade80">3 indirimli</span>
+<span style="color:#a3e635">HİBRİT MOD</span>
+</div>
+
+<div class="card">
+<h2>Aranan Ürün</h2>
+<div style="margin-bottom:6px"><strong style="font-size:1rem">
+HPOmen 17-DB1015NT Ryzen Aı 7 350 C2EZ5EA-KA37 48GB 4tb RTX5060 8gb W11PRO 17.3&quot; Full Hd Gaming Laptop</strong>
+<span class="price" style="margin-left:12px;font-size:.9rem">140.650,18 TL</span></div>
+<a href="https://www.hepsiburada.com/hp-omen-17-db1015nt-ryzen-ai-7-350-c2ez5ea-ka37-48gb-4tb-rtx5060-8gb-w11pro-17-3-full-hd-gaming-laptop-pm-HBC0000H48IJ7" target="_blank" style="font-size:.78rem">
+https://www.hepsiburada.com/hp-omen-17-db1015nt-ryzen-ai-7-350-c2ez5ea-ka37-48gb-4tb-rtx5060-8g</a>
+
+<h3 style="margin-top:18px">Tüm Özellikler</h3>
+<div class="grid"><div class="feat"><span class="k">Marka</span><span class="v">HP</span></div><div class="feat"><span class="k">Model</span><span class="v">Omen</span></div><div class="feat"><span class="k">İşlemci</span><span class="v">AMD Ryzen AI 7 350</span></div><div class="feat"><span class="k">Çekirdek</span><span class="v">8</span></div><div class="feat"><span class="k">Önbellek</span><span class="v">16 MB L3 Cache</span></div><div class="feat"><span class="k">Ekran Kartı</span><span class="v">RTX 5060</span></div><div class="feat"><span class="k">VRAM</span><span class="v">8 GB</span></div><div class="feat"><span class="k">VRAM Tipi</span><span class="v">GDDR7</span></div><div class="feat"><span class="k">RAM</span><span class="v">48 GB</span></div><div class="feat"><span class="k">RAM Tipi</span><span class="v">DDR5</span></div><div class="feat"><span class="k">RAM Hızı</span><span class="v">4800 MHz</span></div><div class="feat"><span class="k">Depolama</span><span class="v">4 TB SSD</span></div><div class="feat"><span class="k">Ekran</span><span class="v">17.3 inch</span></div><div class="feat"><span class="k">Çözünürlük</span><span class="v">1920x1080 (FHD)</span></div><div class="feat"><span class="k">Panel</span><span class="v">FHD</span></div><div class="feat"><span class="k">Yenileme</span><span class="v">144 Hz</span></div><div class="feat"><span class="k">İşletim Sistemi</span><span class="v">Windows 11 Pro</span></div><div class="feat"><span class="k">Pil</span><span class="v">6 Hücreli</span></div><div class="feat"><span class="k">Ağırlık</span><span class="v">2 - 4 kg</span></div><div class="feat"><span class="k">Klavye</span><span class="v">Q Türkçe</span></div><div class="feat"><span class="k">Renk</span><span class="v">Siyah, Siyah</span></div><div class="feat"><span class="k">Garanti</span><span class="v">24</span></div></div>
+
+<h3 style="margin-top:18px">Vektör Uzayına Giren Parça Metinleri</h3>
+<div class="grid"><div class="feat" style="border-left-color:#facc15"><span class="k">Ekran Kartı · ağırlık 2.0</span><span class="v" style="font-size:.78rem;font-weight:400">Ekran Kartı: RTX 5060, bellek 8 GB, bellek tipi GDDR7</span></div><div class="feat" style="border-left-color:#facc15"><span class="k">İşlemci · ağırlık 2.0</span><span class="v" style="font-size:.78rem;font-weight:400">İşlemci: AMD Ryzen AI 7 350, nesil Ryzen, çekirdek 8, max hız 5 GHz, önbellek 16 MB L3 Cache</span></div><div class="feat" style="border-left-color:#facc15"><span class="k">Bellek (RAM) · ağırlık 2.0</span><span class="v" style="font-size:.78rem;font-weight:400">Bellek (RAM): 48 GB, tip DDR5, hız 4800 MHz, yuva 2</span></div><div class="feat" style="border-left-color:#facc15"><span class="k">Depolama · ağırlık 1.5</span><span class="v" style="font-size:.78rem;font-weight:400">Depolama: 4 TB SSD</span></div><div class="feat" style="border-left-color:#facc15"><span class="k">Ekran · ağırlık 1.2</span><span class="v" style="font-size:.78rem;font-weight:400">Ekran: boyut 17.3 inch, çözünürlük 1920x1080 (FHD)</span></div><div class="feat" style="border-left-color:#facc15"><span class="k">İşletim Sistemi · ağırlık 0.2</span><span class="v" style="font-size:.78rem;font-weight:400">İşletim Sistemi: Windows 11 Pro</span></div><div class="feat" style="border-left-color:#facc15"><span class="k">Marka &amp; Model · ağırlık 1.0</span><span class="v" style="font-size:.78rem;font-weight:400">Marka &amp; Model: marka HP, model Omen</span></div></div>
+
+<div class="chips"><div class="chip"><span class="l">Kazıma </span><span class="v">28353.5 ms</span></div><div class="chip"><span class="l">Normalize </span><span class="v">2.6 ms</span></div><div class="chip"><span class="l">Embedding </span><span class="v">22521.8 ms</span></div><div class="chip"><span class="l">Arama </span><span class="v">1319.9 ms</span></div><div class="chip"><span class="l">Birleştirme </span><span class="v">180.0 ms</span></div><div class="chip"><span class="l">TOPLAM </span><span class="v">54104.1 ms</span></div></div>
+<div style="margin-top:12px"><span class="wchip">minilm-multilingual <span class="cw">(MINI)</span> <b>493ms</b></span><span class="wchip">custom-word2vec <span class="cw">(★W2V)</span> <b>49ms</b></span><span class="wchip">bge-m3 <span class="cw">(BGE)</span> <b>5893ms</b></span><span class="wchip">multilingual-e5-base <span class="cw">(E5-B)</span> <b>2056ms</b></span><span class="wchip">multilingual-e5-large <span class="cw">(E5-L)</span> <b>5695ms</b></span><span class="wchip">mpnet-multilingual <span class="cw">(MPN)</span> <b>5092ms</b></span><span class="wchip">labse <span class="cw">(LaBSE)</span> <b>4563ms</b></span></div>
+</div>
+
+<div class="card">
+<h2>Hesaplama Yöntemi</h2>
+
+<h3>Kullanılan Benzerlik Metrikleri (6)</h3>
+<div style="margin-bottom:14px"><span class="mchip">Cosine Similarity<br><span class="f">cos(A,B) = A·B / (||A||·||B||)</span></span><span class="mchip">Dot Product<br><span class="f">A·B = Σ(aᵢ × bᵢ)</span></span><span class="mchip">Euclidean Distance<br><span class="f">sim = 1 / (1 + √(Σ(aᵢ-bᵢ)²))</span></span><span class="mchip">Manhattan Distance<br><span class="f">sim = 1 / (1 + Σ|aᵢ-bᵢ|/d)</span></span><span class="mchip">Chebyshev Distance<br><span class="f">sim = 1 / (1 + max|aᵢ-bᵢ|)</span></span><span class="mchip">Angular Similarity<br><span class="f">sim = 1 - arccos(cos)/π</span></span></div>
+
+<h3>Parça Ağırlıkları</h3>
+<div style="margin-bottom:10px"><span class="wchip">Marka &amp; Model <b>×1.0</b></span><span class="wchip">İşlemci <b>×2.0</b></span><span class="wchip">Ekran Kartı <b>×2.0</b></span><span class="wchip">İşletim Sistemi <b>×0.2</b></span><span class="wchip">Bellek (RAM) <b>×2.0</b></span><span class="wchip">Ekran <b>×1.2</b></span><span class="wchip">Depolama <b>×1.5</b></span></div>
+
+<div class="formula">
+<b>1)</b> Her model, her parçayı ayrı embed eder ve kendi vektör uzayında arar<br>
+<b>2)</b> parça_skoru = seçili metriklerin ortalaması<br>
+<b>3)</b> model_skoru = Σ(parça_skoru × ağırlık) ÷ Σ(ağırlık)<br>
+<b>4)</b> embedding_skoru = tüm model skorlarının aritmetik ortalaması<br><b>5)</b> hibrit_skor = embedding×0.55 + jaccard×0.15 + n-gram×0.15 + numeric×0.15<br>
+<b>·</b> sapma = modeller arası standart sapma (düşük = modeller hemfikir)
+</div>
+
+<h3 style="margin-top:16px">Hibrit Bileşenler</h3>
+<div style="margin-bottom:10px"><span class="mchip" style="border-color:#a3e635">Embedding <span class="cw">(EMB)</span> <b style="color:#a3e635">×0.55</b><br><span class="f">Vektör benzerliği (tüm modellerin ortalaması)</span></span><span class="mchip" style="border-color:#a3e635">Jaccard <span class="cw">(JAC)</span> <b style="color:#a3e635">×0.15</b><br><span class="f">Token kümesi kesişimi: |A∩B| / |A∪B|</span></span><span class="mchip" style="border-color:#a3e635">N-gram <span class="cw">(NGR)</span> <b style="color:#a3e635">×0.15</b><br><span class="f">Karakter 3-gram örtüşmesi (Dice katsayısı)</span></span><span class="mchip" style="border-color:#a3e635">Numeric <span class="cw">(NUM)</span> <b style="color:#a3e635">×0.15</b><br><span class="f">Sayısal yakınlık: min(a,b) / max(a,b)</span></span></div>
+<div class="formula" style="border-color:#3a4a2f">
+Embedding tek başına sayısal farkları zayıf ayırt eder —
+<b>RTX 2050</b> ile <b>RTX 5060</b> metinsel olarak benzer görünür.<br>
+Hibrit mod vektör benzerliğine üç ölçüt daha ekler:
+<b>Jaccard</b> ortak kelime oranını, <b>N-gram</b> yazım benzerliğini,
+<b>Numeric</b> ise sayısal büyüklük oranını ölçer.<br>
+Bu üç ölçüt <b>her parça için ayrı ayrı</b> hesaplanır, sonra parça
+ağırlıklarıyla ortalanır. Satır detayında hangi parçanın sayısal olarak
+ne kadar uzak olduğu tek tek görülür.
+</div>
+
+<h3 style="margin-top:16px">Skor Dağılımı</h3>
+<div class="spread">
+<span>En yüksek: <b>0.8959</b></span>
+<span>En düşük: <b>0.8843</b></span>
+<span>Aralık: <b>0.0116</b></span>
+<span>Ortalama: <b>0.8889</b></span>
+</div>
+</div>
+
+<div class="card">
+<h2>Sonuçlar — Genel Skora Göre (10)</h2>
+
+<div class="warnbox">
+<b>⚠ Skorlar dar bir aralıkta (0.884 – 0.896)</b><br>
+Tüm ürünler aynı kategoride olduğu için embedding vektörleri birbirine yakın.
+Mutlak skor "ne kadar benzer" değil, <b>"bu set içinde ne kadar yakın"</b> demektir.
+Yanındaki <b>%</b> değeri göreceli konumu gösterir.<br>
+
+</div>
+
+<div class="sorthint">
+<b>Genel Skor</b>, <b>Sapma</b>, herhangi bir <b>model</b> veya
+<b>hibrit</b> sütununa tıklayarak sıralayabilirsiniz.
+Ürün numaraları (<b>#</b>) genel sıralamayı gösterir ve değişmez;
+<b>→</b> rozeti o sütundaki sırayı gösterir.
+Sütun başlığına fare ile gelirseniz tam adı görünür.
+</div>
+
+<div style="margin-bottom:12px;display:flex;gap:10px;align-items:center">
+<input id="f" oninput="ft()" placeholder="Filtrele — marka, GPU, RAM, işlemci…">
+<button onclick="resetSort()" style="background:#1e2230;color:#e4e8f0;
+border:1px solid #2a2f42;border-radius:8px;padding:9px 16px;
+font-size:.82rem;cursor:pointer">Genel Sıralamaya Dön</button>
+</div>
+
+<div id="sortinfo"></div>
+
+<div class="tbl-wrap">
+<table id="t"><thead>
+<tr><th colspan="9" class="col-group grp-none"></th><th colspan="7" class="col-group grp-model">Embedding Modelleri</th><th colspan="4" class="col-group grp-hybrid">Hibrit</th></tr>
+<tr>
+<th>#</th><th>Ürün</th>
+<th class="sortable" data-full="Genel Skor" onclick="sortBy(2, this)">Skor</th>
+<th class="sortable" data-full="Sapma" onclick="sortBy(3, this)">Sapma</th>
+<th>Fiyat</th><th>GPU</th><th>RAM</th><th>Depo</th><th>İşlemci</th>
+<th class="sortable" data-full="minilm-multilingual" title="minilm-multilingual — bu modele göre sırala" onclick="sortBy(9, this)" style="">MINI</th><th class="sortable" data-full="custom-word2vec" title="custom-word2vec — bu modele göre sırala" onclick="sortBy(10, this)" style="color:#7c6cff;font-weight:700">★W2V</th><th class="sortable" data-full="bge-m3" title="bge-m3 — bu modele göre sırala" onclick="sortBy(11, this)" style="">BGE</th><th class="sortable" data-full="multilingual-e5-base" title="multilingual-e5-base — bu modele göre sırala" onclick="sortBy(12, this)" style="">E5-B</th><th class="sortable" data-full="multilingual-e5-large" title="multilingual-e5-large — bu modele göre sırala" onclick="sortBy(13, this)" style="">E5-L</th><th class="sortable" data-full="mpnet-multilingual" title="mpnet-multilingual — bu modele göre sırala" onclick="sortBy(14, this)" style="">MPN</th><th class="sortable" data-full="labse" title="labse — bu modele göre sırala" onclick="sortBy(15, this)" style="">LaBSE</th><th class="sortable hybrid-col" data-full="Embedding" title="Embedding (×0.55) — Vektör benzerliği (tüm modellerin ortalaması)" onclick="sortBy(16, this)">EMB</th><th class="sortable hybrid-col" data-full="Jaccard" title="Jaccard (×0.15) — Token kümesi kesişimi: |A∩B| / |A∪B|" onclick="sortBy(17, this)">JAC</th><th class="sortable hybrid-col" data-full="N-gram" title="N-gram (×0.15) — Karakter 3-gram örtüşmesi (Dice katsayısı)" onclick="sortBy(18, this)">NGR</th><th class="sortable hybrid-col" data-full="Numeric" title="Numeric (×0.15) — Sayısal yakınlık: min(a,b) / max(a,b)" onclick="sortBy(19, this)">NUM</th>
+</tr></thead><tbody><tr class="row" data-rank="1">
+<td class="rank">#1<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/hp-omen-17-db1015nt-ryzen-ai-7-350-40gb-2tb-rtx5060-8gb-17-3-144hz-w11-pro-c2ez5ea-duddi-p-HBCV0000HFAHIP" target="_blank" title="HP omen 17-DB1015NT Ryzen Ai 7-350 40GB 2tb RTX5060 8gb 17.3 144hz W11 Pro C2EZ5EA Duddi">HP omen 17-DB1015NT Ryzen Ai 7-350 40GB 2tb RTX5060 8gb 17.3</a></td>
+<td><span class="dot" style="background:#4ade80" title="Bu sonuç setinde %100 yakınlık"></span><span class="sc" style="color:#4ade80">0.896</span></td>
+<td class="mini">±0.016</td>
+<td class="price">105.999,00 TL</td>
+<td class="mini">RTX 5060</td>
+<td class="mini">40 GB</td>
+<td class="mini">2 TB SSD</td>
+<td class="mini<td class="mini" title="AMD Ryzen AI 7 350">AMD Ryzen AI 7 350</td>
+<td class="mini" style="color:#4ade80">0.932</td><td class="mini" style="color:#4ade80">0.945</td><td class="mini" style="color:#4ade80">0.900</td><td class="mini" style="color:#4ade80">0.948</td><td class="mini" style="color:#4ade80">0.929</td><td class="mini" style="color:#4ade80">0.922</td><td class="mini" style="color:#4ade80">0.910</td><td class="hyb-cell" style="color:#4ade80">0.927</td><td class="hyb-cell" style="color:#a3e635">0.791</td><td class="hyb-cell" style="color:#4ade80">0.903</td><td class="hyb-cell" style="color:#4ade80">0.881</td>
+</tr>
+<tr class="detail"><td colspan="20" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="7" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;">minilm-mL</th><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th style="text-transform:none;">bge-m3</th><th style="text-transform:none;">mL-e5-base</th><th style="text-transform:none;">mL-e5-large</th><th style="text-transform:none;">mpnet-mL</th><th style="text-transform:none;">labse</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell">—</td></tr><tr><td class="cname">İşlemci <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.950</td><td class="mini" style="color:#4ade80">0.942</td><td class="mini" style="color:#4ade80">0.955</td><td class="mini" style="color:#4ade80">0.939</td><td class="mini" style="color:#4ade80">0.971</td><td class="mini" style="color:#4ade80">0.955</td><td class="mini" style="color:#4ade80">0.956</td><td class="mini" style="color:#4ade80">0.929</td><td class="hyb-cell" style="color:#4ade80">0.864</td><td class="hyb-cell" style="color:#4ade80">0.892</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Ekran Kartı <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.956</td><td class="mini" style="color:#4ade80">0.975</td><td class="mini" style="color:#4ade80">0.944</td><td class="mini" style="color:#4ade80">0.915</td><td class="mini" style="color:#4ade80">0.978</td><td class="mini" style="color:#4ade80">0.966</td><td class="mini" style="color:#4ade80">0.969</td><td class="mini" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#a3e635">0.800</td><td class="hyb-cell" style="color:#4ade80">0.977</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">İşletim Sistemi <span class="cw">×0.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Bellek (RAM) <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.900</td><td class="mini" style="color:#4ade80">0.977</td><td class="mini" style="color:#4ade80">0.922</td><td class="mini" style="color:#4ade80">0.856</td><td class="mini" style="color:#4ade80">0.927</td><td class="mini" style="color:#4ade80">0.852</td><td class="mini" style="color:#4ade80">0.925</td><td class="mini" style="color:#a3e635">0.843</td><td class="hyb-cell" style="color:#facc15">0.692</td><td class="hyb-cell" style="color:#4ade80">0.866</td><td class="hyb-cell" style="color:#a3e635">0.845</td></tr><tr><td class="cname">Ekran <span class="cw">×1.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.891</td><td class="mini" style="color:#a3e635">0.807</td><td class="mini" style="color:#4ade80">0.953</td><td class="mini" style="color:#4ade80">0.865</td><td class="mini" style="color:#4ade80">0.927</td><td class="mini" style="color:#4ade80">0.941</td><td class="mini" style="color:#4ade80">0.863</td><td class="mini" style="color:#4ade80">0.881</td><td class="hyb-cell" style="color:#a3e635">0.846</td><td class="hyb-cell" style="color:#4ade80">0.879</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Depolama <span class="cw">×1.5</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.862</td><td class="mini" style="color:#a3e635">0.845</td><td class="mini" style="color:#4ade80">0.912</td><td class="mini" style="color:#a3e635">0.838</td><td class="mini" style="color:#4ade80">0.878</td><td class="mini" style="color:#4ade80">0.883</td><td class="mini" style="color:#a3e635">0.795</td><td class="mini" style="color:#4ade80">0.881</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.812</td><td class="hyb-cell" style="color:#fb923c">0.500</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9837</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#4ade80;font-weight:700">0.8504</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.8337</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9930</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9675</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9313</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9266</td><td class="mini" style="color:#6b7590">0.5096</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7906</td><td class="mini" style="color:#6b7590">0.1186</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9035</td><td class="mini" style="color:#6b7590">0.1355</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr><tr><td class="cname">Numeric <span class="cw">(NUM) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8810</td><td class="mini" style="color:#6b7590">0.1321</td><td class="cw">Sayısal yakınlık: min(a,b) / max(a,b)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.9266</b> → Hibrit sonrası: <b style="color:#a3e635">0.8959</b></div>
+</div></details></td></tr><tr class="row" data-rank="2">
+<td class="rank">#2<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/hp-omen-17-db1015nt-ryzen-ai-7-350-64gb-2tb-rtx5060-8gb-17-3-144hz-w11-pro-c2ez5ea-duddi-canta-p-HBCV0000HFAJX8" target="_blank" title="HP omen 17-DB1015NT Ryzen Ai 7-350 64GB 2tb RTX5060 8gb 17.3 144hz W11 Pro C2EZ5EA Duddi Çanta">HP omen 17-DB1015NT Ryzen Ai 7-350 64GB 2tb RTX5060 8gb 17.3</a></td>
+<td><span class="dot" style="background:#4ade80" title="Bu sonuç setinde %82 yakınlık"></span><span class="sc" style="color:#4ade80">0.894</span></td>
+<td class="mini">±0.015</td>
+<td class="price">127.999,00 TL</td>
+<td class="mini">RTX 5060</td>
+<td class="mini">64 GB</td>
+<td class="mini">2 TB SSD</td>
+<td class="mini<td class="mini" title="AMD Ryzen AI 7 350">AMD Ryzen AI 7 350</td>
+<td class="mini" style="color:#4ade80">0.930</td><td class="mini" style="color:#4ade80">0.946</td><td class="mini" style="color:#4ade80">0.903</td><td class="mini" style="color:#4ade80">0.946</td><td class="mini" style="color:#4ade80">0.931</td><td class="mini" style="color:#4ade80">0.921</td><td class="mini" style="color:#4ade80">0.910</td><td class="hyb-cell" style="color:#4ade80">0.927</td><td class="hyb-cell" style="color:#a3e635">0.791</td><td class="hyb-cell" style="color:#4ade80">0.899</td><td class="hyb-cell" style="color:#4ade80">0.872</td>
+</tr>
+<tr class="detail"><td colspan="20" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="7" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;">minilm-mL</th><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th style="text-transform:none;">bge-m3</th><th style="text-transform:none;">mL-e5-base</th><th style="text-transform:none;">mL-e5-large</th><th style="text-transform:none;">mpnet-mL</th><th style="text-transform:none;">labse</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell">—</td></tr><tr><td class="cname">İşlemci <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.950</td><td class="mini" style="color:#4ade80">0.942</td><td class="mini" style="color:#4ade80">0.955</td><td class="mini" style="color:#4ade80">0.939</td><td class="mini" style="color:#4ade80">0.971</td><td class="mini" style="color:#4ade80">0.955</td><td class="mini" style="color:#4ade80">0.956</td><td class="mini" style="color:#4ade80">0.929</td><td class="hyb-cell" style="color:#4ade80">0.864</td><td class="hyb-cell" style="color:#4ade80">0.892</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Ekran Kartı <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.956</td><td class="mini" style="color:#4ade80">0.975</td><td class="mini" style="color:#4ade80">0.944</td><td class="mini" style="color:#4ade80">0.915</td><td class="mini" style="color:#4ade80">0.978</td><td class="mini" style="color:#4ade80">0.966</td><td class="mini" style="color:#4ade80">0.969</td><td class="mini" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#a3e635">0.800</td><td class="hyb-cell" style="color:#4ade80">0.977</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">İşletim Sistemi <span class="cw">×0.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Bellek (RAM) <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.900</td><td class="mini" style="color:#4ade80">0.967</td><td class="mini" style="color:#4ade80">0.928</td><td class="mini" style="color:#4ade80">0.866</td><td class="mini" style="color:#4ade80">0.919</td><td class="mini" style="color:#4ade80">0.860</td><td class="mini" style="color:#4ade80">0.918</td><td class="mini" style="color:#a3e635">0.840</td><td class="hyb-cell" style="color:#facc15">0.692</td><td class="hyb-cell" style="color:#a3e635">0.845</td><td class="hyb-cell" style="color:#a3e635">0.804</td></tr><tr><td class="cname">Ekran <span class="cw">×1.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.891</td><td class="mini" style="color:#a3e635">0.807</td><td class="mini" style="color:#4ade80">0.953</td><td class="mini" style="color:#4ade80">0.865</td><td class="mini" style="color:#4ade80">0.927</td><td class="mini" style="color:#4ade80">0.941</td><td class="mini" style="color:#4ade80">0.863</td><td class="mini" style="color:#4ade80">0.881</td><td class="hyb-cell" style="color:#a3e635">0.846</td><td class="hyb-cell" style="color:#4ade80">0.879</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Depolama <span class="cw">×1.5</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.862</td><td class="mini" style="color:#a3e635">0.845</td><td class="mini" style="color:#4ade80">0.912</td><td class="mini" style="color:#a3e635">0.838</td><td class="mini" style="color:#4ade80">0.878</td><td class="mini" style="color:#4ade80">0.883</td><td class="mini" style="color:#a3e635">0.795</td><td class="mini" style="color:#4ade80">0.881</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.812</td><td class="hyb-cell" style="color:#fb923c">0.500</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9838</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#4ade80;font-weight:700">0.8501</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.8331</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9930</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9680</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9312</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9265</td><td class="mini" style="color:#6b7590">0.5096</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7906</td><td class="mini" style="color:#6b7590">0.1186</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8993</td><td class="mini" style="color:#6b7590">0.1349</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr><tr><td class="cname">Numeric <span class="cw">(NUM) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8716</td><td class="mini" style="color:#6b7590">0.1307</td><td class="cw">Sayısal yakınlık: min(a,b) / max(a,b)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.9265</b> → Hibrit sonrası: <b style="color:#a3e635">0.8938</b></div>
+</div></details></td></tr><tr class="row" data-rank="3">
+<td class="rank">#3<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/hp-omen-17-db1015nt-ryzen-ai-7-350-32gb-2tb-rtx5060-8gb-17-3-144hz-w11-pro-c2ez5ea-duddi-p-HBCV0000HFAG1Z" target="_blank" title="HP omen 17-DB1015NT Ryzen Ai 7-350 32GB 2tb RTX5060 8gb 17.3 144hz W11 Pro C2EZ5EA Duddi">HP omen 17-DB1015NT Ryzen Ai 7-350 32GB 2tb RTX5060 8gb 17.3</a></td>
+<td><span class="dot" style="background:#a3e635" title="Bu sonuç setinde %64 yakınlık"></span><span class="sc" style="color:#4ade80">0.892</span></td>
+<td class="mini">±0.015</td>
+<td class="price">93.999,00 TL</td>
+<td class="mini">RTX 5060</td>
+<td class="mini">32 GB</td>
+<td class="mini">2 TB SSD</td>
+<td class="mini<td class="mini" title="AMD Ryzen AI 7 350">AMD Ryzen AI 7 350</td>
+<td class="mini" style="color:#4ade80">0.931</td><td class="mini" style="color:#4ade80">0.947</td><td class="mini" style="color:#4ade80">0.900</td><td class="mini" style="color:#4ade80">0.942</td><td class="mini" style="color:#4ade80">0.925</td><td class="mini" style="color:#4ade80">0.923</td><td class="mini" style="color:#4ade80">0.909</td><td class="hyb-cell" style="color:#4ade80">0.925</td><td class="hyb-cell" style="color:#a3e635">0.791</td><td class="hyb-cell" style="color:#4ade80">0.899</td><td class="hyb-cell" style="color:#4ade80">0.862</td>
+</tr>
+<tr class="detail"><td colspan="20" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="7" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;">minilm-mL</th><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th style="text-transform:none;">bge-m3</th><th style="text-transform:none;">mL-e5-base</th><th style="text-transform:none;">mL-e5-large</th><th style="text-transform:none;">mpnet-mL</th><th style="text-transform:none;">labse</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell">—</td></tr><tr><td class="cname">İşlemci <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.950</td><td class="mini" style="color:#4ade80">0.942</td><td class="mini" style="color:#4ade80">0.955</td><td class="mini" style="color:#4ade80">0.939</td><td class="mini" style="color:#4ade80">0.971</td><td class="mini" style="color:#4ade80">0.955</td><td class="mini" style="color:#4ade80">0.956</td><td class="mini" style="color:#4ade80">0.929</td><td class="hyb-cell" style="color:#4ade80">0.864</td><td class="hyb-cell" style="color:#4ade80">0.892</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Ekran Kartı <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.956</td><td class="mini" style="color:#4ade80">0.975</td><td class="mini" style="color:#4ade80">0.944</td><td class="mini" style="color:#4ade80">0.915</td><td class="mini" style="color:#4ade80">0.978</td><td class="mini" style="color:#4ade80">0.966</td><td class="mini" style="color:#4ade80">0.969</td><td class="mini" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#a3e635">0.800</td><td class="hyb-cell" style="color:#4ade80">0.977</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">İşletim Sistemi <span class="cw">×0.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Bellek (RAM) <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.894</td><td class="mini" style="color:#4ade80">0.973</td><td class="mini" style="color:#4ade80">0.932</td><td class="mini" style="color:#4ade80">0.855</td><td class="mini" style="color:#4ade80">0.900</td><td class="mini" style="color:#a3e635">0.831</td><td class="mini" style="color:#4ade80">0.928</td><td class="mini" style="color:#a3e635">0.837</td><td class="hyb-cell" style="color:#facc15">0.692</td><td class="hyb-cell" style="color:#a3e635">0.845</td><td class="hyb-cell" style="color:#a3e635">0.762</td></tr><tr><td class="cname">Ekran <span class="cw">×1.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.891</td><td class="mini" style="color:#a3e635">0.807</td><td class="mini" style="color:#4ade80">0.953</td><td class="mini" style="color:#4ade80">0.865</td><td class="mini" style="color:#4ade80">0.927</td><td class="mini" style="color:#4ade80">0.941</td><td class="mini" style="color:#4ade80">0.863</td><td class="mini" style="color:#4ade80">0.881</td><td class="hyb-cell" style="color:#a3e635">0.846</td><td class="hyb-cell" style="color:#4ade80">0.879</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Depolama <span class="cw">×1.5</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.862</td><td class="mini" style="color:#a3e635">0.845</td><td class="mini" style="color:#4ade80">0.912</td><td class="mini" style="color:#a3e635">0.838</td><td class="mini" style="color:#4ade80">0.878</td><td class="mini" style="color:#4ade80">0.883</td><td class="mini" style="color:#a3e635">0.795</td><td class="mini" style="color:#4ade80">0.881</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.812</td><td class="hyb-cell" style="color:#fb923c">0.500</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9834</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8447</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.8324</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9929</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9679</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9306</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9253</td><td class="mini" style="color:#6b7590">0.5089</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7906</td><td class="mini" style="color:#6b7590">0.1186</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8993</td><td class="mini" style="color:#6b7590">0.1349</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr><tr><td class="cname">Numeric <span class="cw">(NUM) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8622</td><td class="mini" style="color:#6b7590">0.1293</td><td class="cw">Sayısal yakınlık: min(a,b) / max(a,b)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.9253</b> → Hibrit sonrası: <b style="color:#a3e635">0.8917</b></div>
+</div></details></td></tr><tr class="row" data-rank="4">
+<td class="rank">#4<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/hp-omen-17-db1015nt-ryzen-ai-7-350-40gb-1tb-rtx5060-8gb-17-3-144hz-w11-pro-c2ez5ea-duddi-p-HBCV0000HFAHXG" target="_blank" title="HP omen 17-DB1015NT Ryzen Ai 7-350 40GB 1tb RTX5060 8gb 17.3 144hz W11 Pro C2EZ5EA Duddi">HP omen 17-DB1015NT Ryzen Ai 7-350 40GB 1tb RTX5060 8gb 17.3</a></td>
+<td><span class="dot" style="background:#facc15" title="Bu sonuç setinde %46 yakınlık"></span><span class="sc" style="color:#4ade80">0.890</span></td>
+<td class="mini">±0.017</td>
+<td class="price">98.999,00 TL</td>
+<td class="mini">RTX 5060</td>
+<td class="mini">40 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="AMD Ryzen AI 7 350">AMD Ryzen AI 7 350</td>
+<td class="mini" style="color:#4ade80">0.938</td><td class="mini" style="color:#4ade80">0.943</td><td class="mini" style="color:#4ade80">0.899</td><td class="mini" style="color:#4ade80">0.947</td><td class="mini" style="color:#4ade80">0.929</td><td class="mini" style="color:#4ade80">0.925</td><td class="mini" style="color:#4ade80">0.907</td><td class="hyb-cell" style="color:#4ade80">0.927</td><td class="hyb-cell" style="color:#a3e635">0.791</td><td class="hyb-cell" style="color:#4ade80">0.903</td><td class="hyb-cell" style="color:#a3e635">0.839</td>
+</tr>
+<tr class="detail"><td colspan="20" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="7" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;">minilm-mL</th><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th style="text-transform:none;">bge-m3</th><th style="text-transform:none;">mL-e5-base</th><th style="text-transform:none;">mL-e5-large</th><th style="text-transform:none;">mpnet-mL</th><th style="text-transform:none;">labse</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell">—</td></tr><tr><td class="cname">İşlemci <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.950</td><td class="mini" style="color:#4ade80">0.942</td><td class="mini" style="color:#4ade80">0.955</td><td class="mini" style="color:#4ade80">0.939</td><td class="mini" style="color:#4ade80">0.971</td><td class="mini" style="color:#4ade80">0.955</td><td class="mini" style="color:#4ade80">0.956</td><td class="mini" style="color:#4ade80">0.929</td><td class="hyb-cell" style="color:#4ade80">0.864</td><td class="hyb-cell" style="color:#4ade80">0.892</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Ekran Kartı <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.956</td><td class="mini" style="color:#4ade80">0.975</td><td class="mini" style="color:#4ade80">0.944</td><td class="mini" style="color:#4ade80">0.915</td><td class="mini" style="color:#4ade80">0.978</td><td class="mini" style="color:#4ade80">0.966</td><td class="mini" style="color:#4ade80">0.969</td><td class="mini" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#a3e635">0.800</td><td class="hyb-cell" style="color:#4ade80">0.977</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">İşletim Sistemi <span class="cw">×0.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Bellek (RAM) <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.900</td><td class="mini" style="color:#4ade80">0.977</td><td class="mini" style="color:#4ade80">0.922</td><td class="mini" style="color:#4ade80">0.856</td><td class="mini" style="color:#4ade80">0.927</td><td class="mini" style="color:#4ade80">0.852</td><td class="mini" style="color:#4ade80">0.925</td><td class="mini" style="color:#a3e635">0.843</td><td class="hyb-cell" style="color:#facc15">0.692</td><td class="hyb-cell" style="color:#4ade80">0.866</td><td class="hyb-cell" style="color:#a3e635">0.845</td></tr><tr><td class="cname">Ekran <span class="cw">×1.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.891</td><td class="mini" style="color:#a3e635">0.807</td><td class="mini" style="color:#4ade80">0.953</td><td class="mini" style="color:#4ade80">0.865</td><td class="mini" style="color:#4ade80">0.927</td><td class="mini" style="color:#4ade80">0.941</td><td class="mini" style="color:#4ade80">0.863</td><td class="mini" style="color:#4ade80">0.881</td><td class="hyb-cell" style="color:#a3e635">0.846</td><td class="hyb-cell" style="color:#4ade80">0.879</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Depolama <span class="cw">×1.5</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.863</td><td class="mini" style="color:#4ade80">0.885</td><td class="mini" style="color:#4ade80">0.899</td><td class="mini" style="color:#a3e635">0.828</td><td class="mini" style="color:#4ade80">0.874</td><td class="mini" style="color:#4ade80">0.881</td><td class="mini" style="color:#a3e635">0.814</td><td class="mini" style="color:#4ade80">0.856</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.812</td><td class="hyb-cell" style="color:#f87171">0.250</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9837</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#4ade80;font-weight:700">0.8506</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.8334</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9929</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9685</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9312</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9267</td><td class="mini" style="color:#6b7590">0.5097</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7906</td><td class="mini" style="color:#6b7590">0.1186</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9035</td><td class="mini" style="color:#6b7590">0.1355</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr><tr><td class="cname">Numeric <span class="cw">(NUM) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.8388</td><td class="mini" style="color:#6b7590">0.1258</td><td class="cw">Sayısal yakınlık: min(a,b) / max(a,b)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.9267</b> → Hibrit sonrası: <b style="color:#a3e635">0.8896</b></div>
+</div></details></td></tr><tr class="row" data-rank="5">
+<td class="rank">#5<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/lenovo-loq-15ahp10a56-amd-ryzen-7-250-64gb-4tb-ssd-rtx5050-windows-11-pro-15-6-fhd-144hz-ips-tasinabilir-bilgisayar-83jg008vtra56-p-HBCV0000H83MC7" target="_blank" title="Lenovo Loq 15AHP10A56 Amd Ryzen 7 250 64GB 4tb SSD RTX5050 Windows 11 Pro 15.6&quot; Fhd 144Hz IPS Taşınabilir Bilgisayar 83JG008VTRA56">Lenovo Loq 15AHP10A56 Amd Ryzen 7 250 64GB 4tb SSD RTX5050 W</a></td>
+<td><span class="dot" style="background:#facc15" title="Bu sonuç setinde %39 yakınlık"></span><span class="sc" style="color:#4ade80">0.889</span></td>
+<td class="mini">±0.016</td>
+<td class="price"><span class="list-price">113.973,20 TL</span>105.026,30 TL<span class="disc-badge">%8</span></td>
+<td class="mini">RTX 5050</td>
+<td class="mini">64 GB</td>
+<td class="mini">4 TB SSD</td>
+<td class="mini<td class="mini" title="AMD Ryzen 7 250">AMD Ryzen 7 250</td>
+<td class="mini" style="color:#4ade80">0.934</td><td class="mini" style="color:#4ade80">0.915</td><td class="mini" style="color:#4ade80">0.884</td><td class="mini" style="color:#4ade80">0.923</td><td class="mini" style="color:#4ade80">0.906</td><td class="mini" style="color:#4ade80">0.921</td><td class="mini" style="color:#4ade80">0.895</td><td class="hyb-cell" style="color:#4ade80">0.911</td><td class="hyb-cell" style="color:#a3e635">0.763</td><td class="hyb-cell" style="color:#4ade80">0.882</td><td class="hyb-cell" style="color:#4ade80">0.940</td>
+</tr>
+<tr class="detail"><td colspan="20" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="7" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;">minilm-mL</th><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th style="text-transform:none;">bge-m3</th><th style="text-transform:none;">mL-e5-base</th><th style="text-transform:none;">mL-e5-large</th><th style="text-transform:none;">mpnet-mL</th><th style="text-transform:none;">labse</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.836</td><td class="mini" style="color:#a3e635">0.810</td><td class="mini" style="color:#a3e635">0.825</td><td class="mini" style="color:#a3e635">0.821</td><td class="mini" style="color:#4ade80">0.896</td><td class="mini" style="color:#4ade80">0.891</td><td class="mini" style="color:#a3e635">0.767</td><td class="mini" style="color:#a3e635">0.839</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.792</td><td class="hyb-cell">—</td></tr><tr><td class="cname">İşlemci <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.910</td><td class="mini" style="color:#4ade80">0.945</td><td class="mini" style="color:#4ade80">0.866</td><td class="mini" style="color:#4ade80">0.889</td><td class="mini" style="color:#4ade80">0.908</td><td class="mini" style="color:#4ade80">0.900</td><td class="mini" style="color:#4ade80">0.949</td><td class="mini" style="color:#4ade80">0.917</td><td class="hyb-cell" style="color:#a3e635">0.773</td><td class="hyb-cell" style="color:#4ade80">0.870</td><td class="hyb-cell" style="color:#4ade80">0.990</td></tr><tr><td class="cname">Ekran Kartı <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.937</td><td class="mini" style="color:#4ade80">0.981</td><td class="mini" style="color:#4ade80">0.954</td><td class="mini" style="color:#4ade80">0.886</td><td class="mini" style="color:#4ade80">0.916</td><td class="mini" style="color:#4ade80">0.925</td><td class="mini" style="color:#4ade80">0.984</td><td class="mini" style="color:#4ade80">0.915</td><td class="hyb-cell" style="color:#a3e635">0.800</td><td class="hyb-cell" style="color:#4ade80">0.932</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">İşletim Sistemi <span class="cw">×0.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Bellek (RAM) <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.900</td><td class="mini" style="color:#4ade80">0.967</td><td class="mini" style="color:#4ade80">0.928</td><td class="mini" style="color:#4ade80">0.866</td><td class="mini" style="color:#4ade80">0.919</td><td class="mini" style="color:#4ade80">0.860</td><td class="mini" style="color:#4ade80">0.918</td><td class="mini" style="color:#a3e635">0.840</td><td class="hyb-cell" style="color:#facc15">0.692</td><td class="hyb-cell" style="color:#a3e635">0.845</td><td class="hyb-cell" style="color:#a3e635">0.804</td></tr><tr><td class="cname">Ekran <span class="cw">×1.2</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.824</td><td class="mini" style="color:#a3e635">0.791</td><td class="mini" style="color:#4ade80">0.866</td><td class="mini" style="color:#a3e635">0.787</td><td class="mini" style="color:#4ade80">0.876</td><td class="mini" style="color:#a3e635">0.839</td><td class="mini" style="color:#a3e635">0.795</td><td class="mini" style="color:#a3e635">0.816</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.785</td><td class="hyb-cell" style="color:#4ade80">0.902</td></tr><tr><td class="cname">Depolama <span class="cw">×1.5</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9757</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8052</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.8142</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9916</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9612</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9187</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9111</td><td class="mini" style="color:#6b7590">0.5011</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7626</td><td class="mini" style="color:#6b7590">0.1144</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8817</td><td class="mini" style="color:#6b7590">0.1323</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr><tr><td class="cname">Numeric <span class="cw">(NUM) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9404</td><td class="mini" style="color:#6b7590">0.1411</td><td class="cw">Sayısal yakınlık: min(a,b) / max(a,b)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.9111</b> → Hibrit sonrası: <b style="color:#a3e635">0.8888</b></div>
+</div></details></td></tr><tr class="row" data-rank="6">
+<td class="rank">#6<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/hp-omen-17-db1015nt-ryzen-ai-7-350-64gb-1tb-rtx5060-8gb-17-3-144hz-w11-pro-c2ez5ea-duddi-canta-p-HBCV0000HFAFX0" target="_blank" title="HP omen 17-DB1015NT Ryzen Ai 7-350 64GB 1tb RTX5060 8gb 17.3 144hz W11 Pro C2EZ5EA Duddi Çanta">HP omen 17-DB1015NT Ryzen Ai 7-350 64GB 1tb RTX5060 8gb 17.3</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %28 yakınlık"></span><span class="sc" style="color:#4ade80">0.888</span></td>
+<td class="mini">±0.016</td>
+<td class="price">120.999,00 TL</td>
+<td class="mini">RTX 5060</td>
+<td class="mini">64 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="AMD Ryzen AI 7 350">AMD Ryzen AI 7 350</td>
+<td class="mini" style="color:#4ade80">0.936</td><td class="mini" style="color:#4ade80">0.944</td><td class="mini" style="color:#4ade80">0.901</td><td class="mini" style="color:#4ade80">0.946</td><td class="mini" style="color:#4ade80">0.930</td><td class="mini" style="color:#4ade80">0.924</td><td class="mini" style="color:#4ade80">0.906</td><td class="hyb-cell" style="color:#4ade80">0.927</td><td class="hyb-cell" style="color:#a3e635">0.791</td><td class="hyb-cell" style="color:#4ade80">0.899</td><td class="hyb-cell" style="color:#a3e635">0.829</td>
+</tr>
+<tr class="detail"><td colspan="20" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="7" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;">minilm-mL</th><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th style="text-transform:none;">bge-m3</th><th style="text-transform:none;">mL-e5-base</th><th style="text-transform:none;">mL-e5-large</th><th style="text-transform:none;">mpnet-mL</th><th style="text-transform:none;">labse</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell">—</td></tr><tr><td class="cname">İşlemci <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.950</td><td class="mini" style="color:#4ade80">0.942</td><td class="mini" style="color:#4ade80">0.955</td><td class="mini" style="color:#4ade80">0.939</td><td class="mini" style="color:#4ade80">0.971</td><td class="mini" style="color:#4ade80">0.955</td><td class="mini" style="color:#4ade80">0.956</td><td class="mini" style="color:#4ade80">0.929</td><td class="hyb-cell" style="color:#4ade80">0.864</td><td class="hyb-cell" style="color:#4ade80">0.892</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Ekran Kartı <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.956</td><td class="mini" style="color:#4ade80">0.975</td><td class="mini" style="color:#4ade80">0.944</td><td class="mini" style="color:#4ade80">0.915</td><td class="mini" style="color:#4ade80">0.978</td><td class="mini" style="color:#4ade80">0.966</td><td class="mini" style="color:#4ade80">0.969</td><td class="mini" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#a3e635">0.800</td><td class="hyb-cell" style="color:#4ade80">0.977</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">İşletim Sistemi <span class="cw">×0.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Bellek (RAM) <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.900</td><td class="mini" style="color:#4ade80">0.967</td><td class="mini" style="color:#4ade80">0.928</td><td class="mini" style="color:#4ade80">0.866</td><td class="mini" style="color:#4ade80">0.919</td><td class="mini" style="color:#4ade80">0.860</td><td class="mini" style="color:#4ade80">0.918</td><td class="mini" style="color:#a3e635">0.840</td><td class="hyb-cell" style="color:#facc15">0.692</td><td class="hyb-cell" style="color:#a3e635">0.845</td><td class="hyb-cell" style="color:#a3e635">0.804</td></tr><tr><td class="cname">Ekran <span class="cw">×1.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.891</td><td class="mini" style="color:#a3e635">0.807</td><td class="mini" style="color:#4ade80">0.953</td><td class="mini" style="color:#4ade80">0.865</td><td class="mini" style="color:#4ade80">0.927</td><td class="mini" style="color:#4ade80">0.941</td><td class="mini" style="color:#4ade80">0.863</td><td class="mini" style="color:#4ade80">0.881</td><td class="hyb-cell" style="color:#a3e635">0.846</td><td class="hyb-cell" style="color:#4ade80">0.879</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Depolama <span class="cw">×1.5</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.863</td><td class="mini" style="color:#4ade80">0.885</td><td class="mini" style="color:#4ade80">0.899</td><td class="mini" style="color:#a3e635">0.828</td><td class="mini" style="color:#4ade80">0.874</td><td class="mini" style="color:#4ade80">0.881</td><td class="mini" style="color:#a3e635">0.814</td><td class="mini" style="color:#4ade80">0.856</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.812</td><td class="hyb-cell" style="color:#f87171">0.250</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9838</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#4ade80;font-weight:700">0.8503</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.8328</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9929</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9690</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9310</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9266</td><td class="mini" style="color:#6b7590">0.5097</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7906</td><td class="mini" style="color:#6b7590">0.1186</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8993</td><td class="mini" style="color:#6b7590">0.1349</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr><tr><td class="cname">Numeric <span class="cw">(NUM) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.8295</td><td class="mini" style="color:#6b7590">0.1244</td><td class="cw">Sayısal yakınlık: min(a,b) / max(a,b)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.9266</b> → Hibrit sonrası: <b style="color:#a3e635">0.8876</b></div>
+</div></details></td></tr><tr class="row" data-rank="7">
+<td class="rank">#7<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/lenovo-loq-15ahp10a55-amd-ryzen-7-250-32gb-4tb-ssd-rtx5050-windows-11-pro-15-6-fhd-144hz-ips-tasinabilir-bilgisayar-83jg008vtra55-p-HBCV0000H83WCM" target="_blank" title="Lenovo Loq 15AHP10A55 Amd Ryzen 7 250 32GB 4tb SSD RTX5050 Windows 11 Pro 15.6&quot; Fhd 144Hz IPS Taşınabilir Bilgisayar 83JG008VTRA55">Lenovo Loq 15AHP10A55 Amd Ryzen 7 250 32GB 4tb SSD RTX5050 W</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %21 yakınlık"></span><span class="sc" style="color:#4ade80">0.887</span></td>
+<td class="mini">±0.017</td>
+<td class="price"><span class="list-price">89.187,63 TL</span>82.186,40 TL<span class="disc-badge">%8</span></td>
+<td class="mini">RTX 5050</td>
+<td class="mini">32 GB</td>
+<td class="mini">4 TB SSD</td>
+<td class="mini<td class="mini" title="AMD Ryzen 7 250">AMD Ryzen 7 250</td>
+<td class="mini" style="color:#4ade80">0.935</td><td class="mini" style="color:#4ade80">0.916</td><td class="mini" style="color:#4ade80">0.881</td><td class="mini" style="color:#4ade80">0.919</td><td class="mini" style="color:#4ade80">0.900</td><td class="mini" style="color:#4ade80">0.923</td><td class="mini" style="color:#4ade80">0.894</td><td class="hyb-cell" style="color:#4ade80">0.910</td><td class="hyb-cell" style="color:#a3e635">0.763</td><td class="hyb-cell" style="color:#4ade80">0.882</td><td class="hyb-cell" style="color:#4ade80">0.931</td>
+</tr>
+<tr class="detail"><td colspan="20" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="7" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;">minilm-mL</th><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th style="text-transform:none;">bge-m3</th><th style="text-transform:none;">mL-e5-base</th><th style="text-transform:none;">mL-e5-large</th><th style="text-transform:none;">mpnet-mL</th><th style="text-transform:none;">labse</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.836</td><td class="mini" style="color:#a3e635">0.810</td><td class="mini" style="color:#a3e635">0.825</td><td class="mini" style="color:#a3e635">0.821</td><td class="mini" style="color:#4ade80">0.896</td><td class="mini" style="color:#4ade80">0.891</td><td class="mini" style="color:#a3e635">0.767</td><td class="mini" style="color:#a3e635">0.839</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.792</td><td class="hyb-cell">—</td></tr><tr><td class="cname">İşlemci <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.910</td><td class="mini" style="color:#4ade80">0.945</td><td class="mini" style="color:#4ade80">0.866</td><td class="mini" style="color:#4ade80">0.889</td><td class="mini" style="color:#4ade80">0.908</td><td class="mini" style="color:#4ade80">0.900</td><td class="mini" style="color:#4ade80">0.949</td><td class="mini" style="color:#4ade80">0.917</td><td class="hyb-cell" style="color:#a3e635">0.773</td><td class="hyb-cell" style="color:#4ade80">0.870</td><td class="hyb-cell" style="color:#4ade80">0.990</td></tr><tr><td class="cname">Ekran Kartı <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.937</td><td class="mini" style="color:#4ade80">0.981</td><td class="mini" style="color:#4ade80">0.954</td><td class="mini" style="color:#4ade80">0.886</td><td class="mini" style="color:#4ade80">0.916</td><td class="mini" style="color:#4ade80">0.925</td><td class="mini" style="color:#4ade80">0.984</td><td class="mini" style="color:#4ade80">0.915</td><td class="hyb-cell" style="color:#a3e635">0.800</td><td class="hyb-cell" style="color:#4ade80">0.932</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">İşletim Sistemi <span class="cw">×0.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Bellek (RAM) <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.894</td><td class="mini" style="color:#4ade80">0.973</td><td class="mini" style="color:#4ade80">0.932</td><td class="mini" style="color:#4ade80">0.855</td><td class="mini" style="color:#4ade80">0.900</td><td class="mini" style="color:#a3e635">0.831</td><td class="mini" style="color:#4ade80">0.928</td><td class="mini" style="color:#a3e635">0.837</td><td class="hyb-cell" style="color:#facc15">0.692</td><td class="hyb-cell" style="color:#a3e635">0.845</td><td class="hyb-cell" style="color:#a3e635">0.762</td></tr><tr><td class="cname">Ekran <span class="cw">×1.2</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.824</td><td class="mini" style="color:#a3e635">0.791</td><td class="mini" style="color:#4ade80">0.866</td><td class="mini" style="color:#a3e635">0.787</td><td class="mini" style="color:#4ade80">0.876</td><td class="mini" style="color:#a3e635">0.839</td><td class="mini" style="color:#a3e635">0.795</td><td class="mini" style="color:#a3e635">0.816</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.785</td><td class="hyb-cell" style="color:#4ade80">0.902</td></tr><tr><td class="cname">Depolama <span class="cw">×1.5</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9754</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.7997</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.8135</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9915</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9611</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9181</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9099</td><td class="mini" style="color:#6b7590">0.5004</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7626</td><td class="mini" style="color:#6b7590">0.1144</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8817</td><td class="mini" style="color:#6b7590">0.1323</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr><tr><td class="cname">Numeric <span class="cw">(NUM) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9310</td><td class="mini" style="color:#6b7590">0.1397</td><td class="cw">Sayısal yakınlık: min(a,b) / max(a,b)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.9099</b> → Hibrit sonrası: <b style="color:#a3e635">0.8867</b></div>
+</div></details></td></tr><tr class="row" data-rank="8">
+<td class="rank">#8<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/hp-omen-17-db1015nt-ryzen-ai-7-350-32gb-1tb-rtx5060-8gb-17-3-144hz-w11-pro-c2ez5ea-duddi-p-HBCV0000HFA3O5" target="_blank" title="HP omen 17-DB1015NT Ryzen Ai 7-350 32GB 1tb RTX5060 8gb 17.3 144hz W11 Pro C2EZ5EA Duddi">HP omen 17-DB1015NT Ryzen Ai 7-350 32GB 1tb RTX5060 8gb 17.3</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %10 yakınlık"></span><span class="sc" style="color:#4ade80">0.885</span></td>
+<td class="mini">±0.016</td>
+<td class="price">86.999,00 TL</td>
+<td class="mini">RTX 5060</td>
+<td class="mini">32 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="AMD Ryzen AI 7 350">AMD Ryzen AI 7 350</td>
+<td class="mini" style="color:#4ade80">0.937</td><td class="mini" style="color:#4ade80">0.945</td><td class="mini" style="color:#4ade80">0.899</td><td class="mini" style="color:#4ade80">0.942</td><td class="mini" style="color:#4ade80">0.925</td><td class="mini" style="color:#4ade80">0.926</td><td class="mini" style="color:#4ade80">0.905</td><td class="hyb-cell" style="color:#4ade80">0.925</td><td class="hyb-cell" style="color:#a3e635">0.791</td><td class="hyb-cell" style="color:#4ade80">0.899</td><td class="hyb-cell" style="color:#a3e635">0.820</td>
+</tr>
+<tr class="detail"><td colspan="20" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="7" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;">minilm-mL</th><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th style="text-transform:none;">bge-m3</th><th style="text-transform:none;">mL-e5-base</th><th style="text-transform:none;">mL-e5-large</th><th style="text-transform:none;">mpnet-mL</th><th style="text-transform:none;">labse</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell">—</td></tr><tr><td class="cname">İşlemci <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.950</td><td class="mini" style="color:#4ade80">0.942</td><td class="mini" style="color:#4ade80">0.955</td><td class="mini" style="color:#4ade80">0.939</td><td class="mini" style="color:#4ade80">0.971</td><td class="mini" style="color:#4ade80">0.955</td><td class="mini" style="color:#4ade80">0.956</td><td class="mini" style="color:#4ade80">0.929</td><td class="hyb-cell" style="color:#4ade80">0.864</td><td class="hyb-cell" style="color:#4ade80">0.892</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Ekran Kartı <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.956</td><td class="mini" style="color:#4ade80">0.975</td><td class="mini" style="color:#4ade80">0.944</td><td class="mini" style="color:#4ade80">0.915</td><td class="mini" style="color:#4ade80">0.978</td><td class="mini" style="color:#4ade80">0.966</td><td class="mini" style="color:#4ade80">0.969</td><td class="mini" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#a3e635">0.800</td><td class="hyb-cell" style="color:#4ade80">0.977</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">İşletim Sistemi <span class="cw">×0.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Bellek (RAM) <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.894</td><td class="mini" style="color:#4ade80">0.973</td><td class="mini" style="color:#4ade80">0.932</td><td class="mini" style="color:#4ade80">0.855</td><td class="mini" style="color:#4ade80">0.900</td><td class="mini" style="color:#a3e635">0.831</td><td class="mini" style="color:#4ade80">0.928</td><td class="mini" style="color:#a3e635">0.837</td><td class="hyb-cell" style="color:#facc15">0.692</td><td class="hyb-cell" style="color:#a3e635">0.845</td><td class="hyb-cell" style="color:#a3e635">0.762</td></tr><tr><td class="cname">Ekran <span class="cw">×1.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.891</td><td class="mini" style="color:#a3e635">0.807</td><td class="mini" style="color:#4ade80">0.953</td><td class="mini" style="color:#4ade80">0.865</td><td class="mini" style="color:#4ade80">0.927</td><td class="mini" style="color:#4ade80">0.941</td><td class="mini" style="color:#4ade80">0.863</td><td class="mini" style="color:#4ade80">0.881</td><td class="hyb-cell" style="color:#a3e635">0.846</td><td class="hyb-cell" style="color:#4ade80">0.879</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Depolama <span class="cw">×1.5</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.863</td><td class="mini" style="color:#4ade80">0.885</td><td class="mini" style="color:#4ade80">0.899</td><td class="mini" style="color:#a3e635">0.828</td><td class="mini" style="color:#4ade80">0.874</td><td class="mini" style="color:#4ade80">0.881</td><td class="mini" style="color:#a3e635">0.814</td><td class="mini" style="color:#4ade80">0.856</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.812</td><td class="hyb-cell" style="color:#f87171">0.250</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9834</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8449</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.8321</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9929</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9689</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9305</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9254</td><td class="mini" style="color:#6b7590">0.5090</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7906</td><td class="mini" style="color:#6b7590">0.1186</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8993</td><td class="mini" style="color:#6b7590">0.1349</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr><tr><td class="cname">Numeric <span class="cw">(NUM) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.8201</td><td class="mini" style="color:#6b7590">0.1230</td><td class="cw">Sayısal yakınlık: min(a,b) / max(a,b)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.9254</b> → Hibrit sonrası: <b style="color:#a3e635">0.8855</b></div>
+</div></details></td></tr><tr class="row" data-rank="9">
+<td class="rank">#9<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/lenovo-loq-15ahp10a44-amd-ryzen-7-250-64gb-4tb-ssd-rtx5050-windows-10-home-15-6-fhd-144hz-ips-tasinabilir-bilgisayar-83jg008vtra44-p-HBCV0000H83Q6O" target="_blank" title="Lenovo Loq 15AHP10A44 Amd Ryzen 7 250 64GB 4tb SSD RTX5050 Windows 10 Home 15.6&quot; Fhd 144Hz IPS Taşınabilir Bilgisayar 83JG008VTRA44">Lenovo Loq 15AHP10A44 Amd Ryzen 7 250 64GB 4tb SSD RTX5050 W</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %4 yakınlık"></span><span class="sc" style="color:#4ade80">0.885</span></td>
+<td class="mini">±0.017</td>
+<td class="price"><span class="list-price">113.020,62 TL</span>104.148,50 TL<span class="disc-badge">%8</span></td>
+<td class="mini">RTX 5050</td>
+<td class="mini">64 GB</td>
+<td class="mini">4 TB SSD</td>
+<td class="mini<td class="mini" title="AMD Ryzen 7 250">AMD Ryzen 7 250</td>
+<td class="mini" style="color:#4ade80">0.931</td><td class="mini" style="color:#4ade80">0.911</td><td class="mini" style="color:#4ade80">0.878</td><td class="mini" style="color:#4ade80">0.919</td><td class="mini" style="color:#4ade80">0.902</td><td class="mini" style="color:#4ade80">0.918</td><td class="mini" style="color:#4ade80">0.891</td><td class="hyb-cell" style="color:#4ade80">0.907</td><td class="hyb-cell" style="color:#a3e635">0.754</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.938</td>
+</tr>
+<tr class="detail"><td colspan="20" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="7" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;">minilm-mL</th><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th style="text-transform:none;">bge-m3</th><th style="text-transform:none;">mL-e5-base</th><th style="text-transform:none;">mL-e5-large</th><th style="text-transform:none;">mpnet-mL</th><th style="text-transform:none;">labse</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.836</td><td class="mini" style="color:#a3e635">0.810</td><td class="mini" style="color:#a3e635">0.825</td><td class="mini" style="color:#a3e635">0.821</td><td class="mini" style="color:#4ade80">0.896</td><td class="mini" style="color:#4ade80">0.891</td><td class="mini" style="color:#a3e635">0.767</td><td class="mini" style="color:#a3e635">0.839</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.792</td><td class="hyb-cell">—</td></tr><tr><td class="cname">İşlemci <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.910</td><td class="mini" style="color:#4ade80">0.945</td><td class="mini" style="color:#4ade80">0.866</td><td class="mini" style="color:#4ade80">0.889</td><td class="mini" style="color:#4ade80">0.908</td><td class="mini" style="color:#4ade80">0.900</td><td class="mini" style="color:#4ade80">0.949</td><td class="mini" style="color:#4ade80">0.917</td><td class="hyb-cell" style="color:#a3e635">0.773</td><td class="hyb-cell" style="color:#4ade80">0.870</td><td class="hyb-cell" style="color:#4ade80">0.990</td></tr><tr><td class="cname">Ekran Kartı <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.937</td><td class="mini" style="color:#4ade80">0.981</td><td class="mini" style="color:#4ade80">0.954</td><td class="mini" style="color:#4ade80">0.886</td><td class="mini" style="color:#4ade80">0.916</td><td class="mini" style="color:#4ade80">0.925</td><td class="mini" style="color:#4ade80">0.984</td><td class="mini" style="color:#4ade80">0.915</td><td class="hyb-cell" style="color:#a3e635">0.800</td><td class="hyb-cell" style="color:#4ade80">0.932</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">İşletim Sistemi <span class="cw">×0.2</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.810</td><td class="mini" style="color:#4ade80">0.868</td><td class="mini" style="color:#a3e635">0.789</td><td class="mini" style="color:#a3e635">0.741</td><td class="mini" style="color:#a3e635">0.812</td><td class="mini" style="color:#a3e635">0.827</td><td class="mini" style="color:#a3e635">0.824</td><td class="mini" style="color:#a3e635">0.809</td><td class="hyb-cell" style="color:#facc15">0.571</td><td class="hyb-cell" style="color:#4ade80">0.893</td><td class="hyb-cell" style="color:#4ade80">0.909</td></tr><tr><td class="cname">Bellek (RAM) <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.900</td><td class="mini" style="color:#4ade80">0.967</td><td class="mini" style="color:#4ade80">0.928</td><td class="mini" style="color:#4ade80">0.866</td><td class="mini" style="color:#4ade80">0.919</td><td class="mini" style="color:#4ade80">0.860</td><td class="mini" style="color:#4ade80">0.918</td><td class="mini" style="color:#a3e635">0.840</td><td class="hyb-cell" style="color:#facc15">0.692</td><td class="hyb-cell" style="color:#a3e635">0.845</td><td class="hyb-cell" style="color:#a3e635">0.804</td></tr><tr><td class="cname">Ekran <span class="cw">×1.2</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.824</td><td class="mini" style="color:#a3e635">0.791</td><td class="mini" style="color:#4ade80">0.866</td><td class="mini" style="color:#a3e635">0.787</td><td class="mini" style="color:#4ade80">0.876</td><td class="mini" style="color:#a3e635">0.839</td><td class="mini" style="color:#a3e635">0.795</td><td class="mini" style="color:#a3e635">0.816</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.785</td><td class="hyb-cell" style="color:#4ade80">0.902</td></tr><tr><td class="cname">Depolama <span class="cw">×1.5</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9744</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.7952</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.8075</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9912</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9598</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9154</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9073</td><td class="mini" style="color:#6b7590">0.4990</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7540</td><td class="mini" style="color:#6b7590">0.1131</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8796</td><td class="mini" style="color:#6b7590">0.1319</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr><tr><td class="cname">Numeric <span class="cw">(NUM) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9384</td><td class="mini" style="color:#6b7590">0.1408</td><td class="cw">Sayısal yakınlık: min(a,b) / max(a,b)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.9073</b> → Hibrit sonrası: <b style="color:#a3e635">0.8848</b></div>
+</div></details></td></tr><tr class="row" data-rank="10">
+<td class="rank">#10<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/hp-omen-17-db1017nt-amd-ryzen-ai-5-340-24gb-1tb-ssd-rtx5060-freedos-17-3-tasinabilir-bilgisayar-c2ez7ea-pm-HBC0000DOKCVU" target="_blank" title="HP Omen 17-DB1017NT AMD Ryzen AI 5 340 24GB 1TB SSD RTX5060 Freedos 17.3&quot; Taşınabilir Bilgisayar C2EZ7EA">HP Omen 17-DB1017NT AMD Ryzen AI 5 340 24GB 1TB SSD RTX5060 </a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#4ade80">0.884</span></td>
+<td class="mini">±0.014</td>
+<td class="price">59.999,00 TL</td>
+<td class="mini">RTX 5060</td>
+<td class="mini">24 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="AMD Ryzen AI 5 340">AMD Ryzen AI 5 340</td>
+<td class="mini" style="color:#4ade80">0.956</td><td class="mini" style="color:#4ade80">0.947</td><td class="mini" style="color:#4ade80">0.913</td><td class="mini" style="color:#4ade80">0.940</td><td class="mini" style="color:#4ade80">0.923</td><td class="mini" style="color:#4ade80">0.936</td><td class="mini" style="color:#4ade80">0.920</td><td class="hyb-cell" style="color:#4ade80">0.934</td><td class="hyb-cell" style="color:#a3e635">0.798</td><td class="hyb-cell" style="color:#4ade80">0.882</td><td class="hyb-cell" style="color:#a3e635">0.792</td>
+</tr>
+<tr class="detail"><td colspan="20" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="7" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;">minilm-mL</th><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th style="text-transform:none;">bge-m3</th><th style="text-transform:none;">mL-e5-base</th><th style="text-transform:none;">mL-e5-large</th><th style="text-transform:none;">mpnet-mL</th><th style="text-transform:none;">labse</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell">—</td></tr><tr><td class="cname">İşlemci <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.910</td><td class="mini" style="color:#4ade80">0.935</td><td class="mini" style="color:#4ade80">0.927</td><td class="mini" style="color:#4ade80">0.873</td><td class="mini" style="color:#4ade80">0.912</td><td class="mini" style="color:#4ade80">0.892</td><td class="mini" style="color:#4ade80">0.930</td><td class="mini" style="color:#4ade80">0.899</td><td class="hyb-cell" style="color:#facc15">0.667</td><td class="hyb-cell" style="color:#a3e635">0.751</td><td class="hyb-cell" style="color:#4ade80">0.980</td></tr><tr><td class="cname">Ekran Kartı <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">İşletim Sistemi <span class="cw">×0.2</span></td><td class="mini" style="color:#facc15;font-weight:700">0.697</td><td class="mini" style="color:#facc15">0.619</td><td class="mini" style="color:#a3e635">0.777</td><td class="mini" style="color:#facc15">0.671</td><td class="mini" style="color:#a3e635">0.745</td><td class="mini" style="color:#a3e635">0.747</td><td class="mini" style="color:#facc15">0.657</td><td class="mini" style="color:#facc15">0.666</td><td class="hyb-cell" style="color:#fb923c">0.429</td><td class="hyb-cell" style="color:#facc15">0.604</td><td class="hyb-cell">—</td></tr><tr><td class="cname">Bellek (RAM) <span class="cw">×2.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.895</td><td class="mini" style="color:#4ade80">0.971</td><td class="mini" style="color:#4ade80">0.908</td><td class="mini" style="color:#4ade80">0.860</td><td class="mini" style="color:#4ade80">0.912</td><td class="mini" style="color:#a3e635">0.839</td><td class="mini" style="color:#4ade80">0.927</td><td class="mini" style="color:#a3e635">0.845</td><td class="hyb-cell" style="color:#facc15">0.692</td><td class="hyb-cell" style="color:#a3e635">0.845</td><td class="hyb-cell" style="color:#facc15">0.679</td></tr><tr><td class="cname">Ekran <span class="cw">×1.2</span></td><td class="mini" style="color:#4ade80;font-weight:700">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="mini" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td><td class="hyb-cell" style="color:#4ade80">1.000</td></tr><tr><td class="cname">Depolama <span class="cw">×1.5</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.863</td><td class="mini" style="color:#4ade80">0.885</td><td class="mini" style="color:#4ade80">0.899</td><td class="mini" style="color:#a3e635">0.828</td><td class="mini" style="color:#4ade80">0.874</td><td class="mini" style="color:#4ade80">0.881</td><td class="mini" style="color:#a3e635">0.814</td><td class="mini" style="color:#4ade80">0.856</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.812</td><td class="hyb-cell" style="color:#f87171">0.250</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9828</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8446</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.8650</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9940</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9413</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9335</td><td class="mini" style="color:#6b7590">0.5134</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7983</td><td class="mini" style="color:#6b7590">0.1198</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8821</td><td class="mini" style="color:#6b7590">0.1323</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr><tr><td class="cname">Numeric <span class="cw">(NUM) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7922</td><td class="mini" style="color:#6b7590">0.1188</td><td class="cw">Sayısal yakınlık: min(a,b) / max(a,b)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.9335</b> → Hibrit sonrası: <b style="color:#a3e635">0.8843</b></div>
+</div></details></td></tr></tbody></table></div>
+
+<div class="legend"><b>Skor dairesi</b> — bu sonuç setindeki göreceli konum:&nbsp; <span class="dot" style="background:#4ade80"></span>çok yakın&nbsp;&nbsp; <span class="dot" style="background:#a3e635"></span>yakın&nbsp;&nbsp; <span class="dot" style="background:#facc15"></span>orta&nbsp;&nbsp; <span class="dot" style="background:#fb923c"></span>uzak<br><span style="opacity:.7">Dairenin üzerine gelince yüzde değeri görünür. Yanındaki sayı ham skordur.</span><br><br><b>Sütun kısaltmaları:</b><br><code>MINI</code> minilm-multilingual · <code>★W2V</code> custom-word2vec · <code>BGE</code> bge-m3 · <code>E5-B</code> multilingual-e5-base · <code>E5-L</code> multilingual-e5-large · <code>MPN</code> mpnet-multilingual · <code>LaBSE</code> labse<br><code>EMB</code> Embedding · <code>JAC</code> Jaccard · <code>NGR</code> N-gram · <code>NUM</code> Numeric</div>
+
+<div class="note">
+<b>Skorlar göreceli okunmalı</b>: tüm ürünler aynı kategoride olduğu için
+embedding skorları dar bir aralıkta toplanır. Skorun yanındaki <b>%</b>
+bu sonuç setindeki konumu gösterir (100% = en yakın, 0% = en uzak).<br>
+<b>Skor</b>: hibrit formülün sonucu ·
+<b>Sapma</b>: modeller arası standart sapma — düşükse modeller aynı sonuca varmış ·
+<b>Fiyat</b>: üstü çizili değer liste fiyatı, yeşil rozet indirim oranı ·
+Her satırdaki <b>"Parça bazlı benzerlik detayı"</b> bağlantısı, o ürünün
+her parçası için her modelin verdiği skoru, o parçanın Jaccard/N-gram/Numeric değerlerini ve metrik dağılımını gösterir.
+</div>
+</div>
+
+<footer>Laptop Finder · 14.08.2026 07:06:39</footer>
+<script>
+// ─── Filtre ───────────────────────────────────────────────────────
+function ft(){
+  const q = document.getElementById('f').value.toLowerCase();
+  document.querySelectorAll('#t>tbody>tr.row').forEach(r=>{
+    const show = r.textContent.toLowerCase().includes(q);
+    r.style.display = show ? '' : 'none';
+    const d = r.nextElementSibling;
+    if (d && d.classList.contains('detail')) d.style.display = show ? '' : 'none';
+  });
+}
+
+// ─── Sıralama ─────────────────────────────────────────────────────
+// "#" numarası SABİT kalır — sadece fiziksel sıra değişir.
+let sortState = { col: null, dir: 'desc' };
+
+function sortBy(colIndex, header){
+  const tbody = document.querySelector('#t tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr.row'));
+
+  if (sortState.col === colIndex){
+    sortState.dir = sortState.dir === 'desc' ? 'asc' : 'desc';
+  } else {
+    sortState.col = colIndex;
+    // Sapma sütununda düşük değer daha iyi → artan
+    sortState.dir = (colIndex === 3) ? 'asc' : 'desc';
+  }
+
+  const pairs = rows.map(r => ({
+    row: r,
+    detail: (r.nextElementSibling &&
+             r.nextElementSibling.classList.contains('detail'))
+             ? r.nextElementSibling : null,
+    val: parseFloat(
+      (r.children[colIndex]?.textContent || '')
+        .replace(/[±#→%\s]/g, '')
+        .replace(',', '.')
+    )
+  }));
+
+  pairs.sort((a, b) => {
+    const av = isNaN(a.val) ? -Infinity : a.val;
+    const bv = isNaN(b.val) ? -Infinity : b.val;
+    return sortState.dir === 'desc' ? bv - av : av - bv;
+  });
+
+  pairs.forEach(p => {
+    tbody.appendChild(p.row);
+    if (p.detail) tbody.appendChild(p.detail);
+  });
+
+  document.querySelectorAll('#t thead th.sortable').forEach(th => {
+    th.classList.remove('sorted-asc', 'sorted-desc');
+  });
+  header.classList.add(sortState.dir === 'desc' ? 'sorted-desc' : 'sorted-asc');
+
+  pairs.forEach((p, i) => {
+    const badge = p.row.querySelector('.local-rank');
+    if (badge){
+      badge.textContent = '→' + (i + 1);
+      badge.style.display = 'inline-block';
+    }
+  });
+
+  const info = document.getElementById('sortinfo');
+  if (info){
+    const name = header.getAttribute('data-full') || header.textContent.trim();
+    info.innerHTML = '<b>' + name + '</b> sütununa göre sıralandı (' +
+      (sortState.dir === 'desc' ? 'yüksekten düşüğe' : 'düşükten yükseğe') +
+      ')  ·  <span style="color:#6b7590">#numara = genel sıra, ' +
+      '→numara = bu sütundaki sıra</span>';
+    info.style.display = 'block';
+  }
+}
+
+function resetSort(){
+  const tbody = document.querySelector('#t tbody');
+  const pairs = Array.from(tbody.querySelectorAll('tr.row')).map(r => ({
+    row: r,
+    detail: (r.nextElementSibling &&
+             r.nextElementSibling.classList.contains('detail'))
+             ? r.nextElementSibling : null,
+    val: parseInt(r.getAttribute('data-rank'))
+  }));
+  pairs.sort((a, b) => a.val - b.val);
+  pairs.forEach(p => {
+    tbody.appendChild(p.row);
+    if (p.detail) tbody.appendChild(p.detail);
+    const badge = p.row.querySelector('.local-rank');
+    if (badge) badge.style.display = 'none';
+  });
+  document.querySelectorAll('#t thead th.sortable').forEach(th => {
+    th.classList.remove('sorted-asc', 'sorted-desc');
+  });
+  sortState = { col: null, dir: 'desc' };
+  const info = document.getElementById('sortinfo');
+  if (info) info.style.display = 'none';
+}
+</script></body></html>

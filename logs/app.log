@@ -1,0 +1,96 @@
+2026-09-14 20:26:50.627 | INFO     | vector_index.component_index:load:146 - [bge-m3] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-09-14 20:26:50.640 | INFO     | vector_index.component_index:load:146 - [multilingual-e5-base] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-09-14 20:26:50.657 | INFO     | vector_index.component_index:load:146 - [multilingual-e5-large] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-09-14 20:26:50.672 | INFO     | vector_index.component_index:load:146 - [mpnet-multilingual] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-09-14 20:26:50.685 | INFO     | vector_index.component_index:load:146 - [minilm-multilingual] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-09-14 20:26:50.701 | INFO     | vector_index.component_index:load:146 - [labse] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-09-14 20:26:50.717 | INFO     | vector_index.component_index:load:146 - [custom-word2vec] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-09-14 20:26:50.718 | INFO     | search.component_ensemble:load:293 - Bütçe 1400 MB · kalıcı: ['minilm-multilingual', 'custom-word2vec'] · sıralı: ['bge-m3', 'multilingual-e5-base', 'multilingual-e5-large', 'mpnet-multilingual', 'labse']
+2026-09-14 20:26:55.661 | ERROR    | search.component_ensemble:load:313 - [minilm-multilingual] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/minilm-multilingual
+Şunu çalıştırın:
+  python scripts/download_models.py --models minilm-multilingual
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-09-14 20:26:55.775 | INFO     | embedder.custom_word2vec:load:568 - CustomWord2Vec yüklendi: /app/models/custom_w2v (574 kelime)
+2026-09-14 20:26:55.787 | INFO     | search.component_ensemble:load:318 - Motor hazır: 7 model (5172ms, RAM 446 MB)
+2026-09-14 20:27:16.978 | INFO     | vector_index.component_index:load:146 - [bge-m3] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-09-14 20:27:16.989 | INFO     | vector_index.component_index:load:146 - [multilingual-e5-base] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-09-14 20:27:17.002 | INFO     | vector_index.component_index:load:146 - [multilingual-e5-large] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-09-14 20:27:17.017 | INFO     | vector_index.component_index:load:146 - [mpnet-multilingual] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-09-14 20:27:17.029 | INFO     | vector_index.component_index:load:146 - [minilm-multilingual] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-09-14 20:27:17.042 | INFO     | vector_index.component_index:load:146 - [labse] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-09-14 20:27:17.055 | INFO     | vector_index.component_index:load:146 - [custom-word2vec] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-09-14 20:27:17.056 | INFO     | search.component_ensemble:load:293 - Bütçe 1400 MB · kalıcı: ['minilm-multilingual', 'custom-word2vec'] · sıralı: ['bge-m3', 'multilingual-e5-base', 'multilingual-e5-large', 'mpnet-multilingual', 'labse']
+2026-09-14 20:27:17.057 | ERROR    | search.component_ensemble:load:313 - [minilm-multilingual] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/minilm-multilingual
+Şunu çalıştırın:
+  python scripts/download_models.py --models minilm-multilingual
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-09-14 20:27:17.125 | INFO     | embedder.custom_word2vec:load:568 - CustomWord2Vec yüklendi: /app/models/custom_w2v (574 kelime)
+2026-09-14 20:27:17.135 | INFO     | search.component_ensemble:load:318 - Motor hazır: 7 model (168ms, RAM 470 MB)
+2026-09-14 20:27:55.351 | INFO     | search.component_ensemble:search:398 - Aktif parçalar: ['brand']
+2026-09-14 20:27:55.353 | ERROR    | search.component_ensemble:search:436 - [minilm-multilingual] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/minilm-multilingual
+Şunu çalıştırın:
+  python scripts/download_models.py --models minilm-multilingual
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-09-14 20:27:55.369 | ERROR    | search.component_ensemble:search:436 - [bge-m3] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/bge-m3
+Şunu çalıştırın:
+  python scripts/download_models.py --models bge-m3
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-09-14 20:27:55.371 | ERROR    | search.component_ensemble:search:436 - [multilingual-e5-base] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/multilingual-e5-base
+Şunu çalıştırın:
+  python scripts/download_models.py --models multilingual-e5-base
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-09-14 20:27:55.372 | ERROR    | search.component_ensemble:search:436 - [multilingual-e5-large] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/multilingual-e5-large
+Şunu çalıştırın:
+  python scripts/download_models.py --models multilingual-e5-large
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-09-14 20:27:55.373 | ERROR    | search.component_ensemble:search:436 - [mpnet-multilingual] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/mpnet-multilingual
+Şunu çalıştırın:
+  python scripts/download_models.py --models mpnet-multilingual
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-09-14 20:27:55.374 | ERROR    | search.component_ensemble:search:436 - [labse] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/labse
+Şunu çalıştırın:
+  python scripts/download_models.py --models labse
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-09-14 20:27:55.404 | INFO     | search.component_ensemble:search:490 - Arama bitti: 20 sonuç, 31258ms, tepe RAM 477 MB
+2026-09-14 20:27:55.410 | INFO     | reporter.component_report:generate:850 - Rapor: /app/reports/rapor_20260914_202755.html
+2026-10-05 13:56:25.010 | INFO     | vector_index.component_index:load:146 - [bge-m3] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-10-05 13:56:25.023 | INFO     | vector_index.component_index:load:146 - [multilingual-e5-base] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-10-05 13:56:25.035 | INFO     | vector_index.component_index:load:146 - [multilingual-e5-large] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-10-05 13:56:25.047 | INFO     | vector_index.component_index:load:146 - [mpnet-multilingual] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-10-05 13:56:25.058 | INFO     | vector_index.component_index:load:146 - [minilm-multilingual] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-10-05 13:56:25.071 | INFO     | vector_index.component_index:load:146 - [labse] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-10-05 13:56:25.085 | INFO     | vector_index.component_index:load:146 - [custom-word2vec] Index yüklendi: 560 ürün, 7 parça (lazy)
+2026-10-05 13:56:25.087 | INFO     | search.component_ensemble:load:293 - Bütçe 1400 MB · kalıcı: ['minilm-multilingual', 'custom-word2vec'] · sıralı: ['bge-m3', 'multilingual-e5-base', 'multilingual-e5-large', 'mpnet-multilingual', 'labse']
+2026-10-05 13:56:29.449 | ERROR    | search.component_ensemble:load:313 - [minilm-multilingual] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/minilm-multilingual
+Şunu çalıştırın:
+  python scripts/download_models.py --models minilm-multilingual
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-10-05 13:56:29.532 | INFO     | embedder.custom_word2vec:load:568 - CustomWord2Vec yüklendi: /app/models/custom_w2v (574 kelime)
+2026-10-05 13:56:29.540 | INFO     | search.component_ensemble:load:318 - Motor hazır: 7 model (4543ms, RAM 445 MB)
+2026-10-05 13:56:58.995 | INFO     | search.component_ensemble:search:398 - Aktif parçalar: ['gpu', 'cpu', 'ram', 'storage', 'screen', 'os', 'brand']
+2026-10-05 13:56:58.997 | ERROR    | search.component_ensemble:search:436 - [minilm-multilingual] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/minilm-multilingual
+Şunu çalıştırın:
+  python scripts/download_models.py --models minilm-multilingual
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-10-05 13:56:59.091 | ERROR    | search.component_ensemble:search:436 - [bge-m3] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/bge-m3
+Şunu çalıştırın:
+  python scripts/download_models.py --models bge-m3
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-10-05 13:56:59.093 | ERROR    | search.component_ensemble:search:436 - [multilingual-e5-base] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/multilingual-e5-base
+Şunu çalıştırın:
+  python scripts/download_models.py --models multilingual-e5-base
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-10-05 13:56:59.095 | ERROR    | search.component_ensemble:search:436 - [multilingual-e5-large] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/multilingual-e5-large
+Şunu çalıştırın:
+  python scripts/download_models.py --models multilingual-e5-large
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-10-05 13:56:59.096 | ERROR    | search.component_ensemble:search:436 - [mpnet-multilingual] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/mpnet-multilingual
+Şunu çalıştırın:
+  python scripts/download_models.py --models mpnet-multilingual
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-10-05 13:56:59.097 | ERROR    | search.component_ensemble:search:436 - [labse] yüklenemedi: Model yerel olarak bulunamadı: /app/models/hf/labse
+Şunu çalıştırın:
+  python scripts/download_models.py --models labse
+veya config/settings.py içinde OFFLINE_MODE = False yapın.
+2026-10-05 13:56:59.266 | INFO     | search.component_ensemble:search:490 - Arama bitti: 20 sonuç, 24718ms, tepe RAM 457 MB
+2026-10-05 13:56:59.274 | INFO     | reporter.component_report:generate:850 - Rapor: /app/reports/rapor_20261005_135659.html

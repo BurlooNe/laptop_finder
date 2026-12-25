@@ -1,0 +1,37 @@
+# laptop_finder — Docker bağımlılıkları
+#
+# NOT: Mevcut requirements.txt tüm makinenin `pip freeze` çıktısı.
+# İçinde `-e c:\users\samib\...` gibi Windows'a özel editable kurulumlar,
+# PySide6, azure-*, streamlit, markitdown gibi bu projenin kullanmadığı
+# ~150 paket var ve dosya UTF-16 kodlu. Docker içinde `pip install` ilk
+# satırda patlar. Aşağıdaki liste kodda gerçekten import edilen paketlerdir.
+#
+# tkinter pip paketi DEĞİLDİR → Dockerfile'da `python3-tk` ile kurulur.
+
+# ─── Temel ────────────────────────────────────────────────────────────
+numpy==2.3.5
+loguru==0.7.3
+psutil==7.2.2
+tqdm==4.67.3
+
+# ─── Embedding / model ────────────────────────────────────────────────
+# torch CPU sürümü Dockerfile'daki --extra-index-url ile çekilir
+# (varsayılan PyPI wheel'i CUDA içerir, ~2.5 GB fazladan yer kaplar)
+torch==2.13.0
+transformers==4.57.6
+sentence-transformers==4.1.0
+huggingface_hub==0.36.2
+safetensors==0.8.0
+tokenizers==0.22.2
+
+# ─── Vektör / benzerlik ───────────────────────────────────────────────
+scikit-learn==1.8.0
+scipy==1.17.1
+faiss-cpu==1.14.3
+
+# ─── Crawler ──────────────────────────────────────────────────────────
+playwright==1.61.0
+playwright-stealth==2.0.3
+
+# ─── Test ─────────────────────────────────────────────────────────────
+pytest==8.4.2

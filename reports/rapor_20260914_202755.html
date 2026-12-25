@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laptop Benzerlik Raporu</title><style>
+:root{--bg:#0d0f16;--card:#171a24;--card2:#1e2230;--border:#2a2f42;
+--accent:#7c6cff;--green:#4ade80;--yellow:#facc15;--text:#e4e8f0;
+--muted:#6b7590;--red:#f87171;--hyb:#a3e635}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);
+font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+line-height:1.55;padding:18px;font-size:14px}
+h1{font-size:1.55rem;color:var(--accent);margin-bottom:2px;font-weight:700}
+h2{font-size:1.05rem;margin-bottom:14px;font-weight:600}
+h3{font-size:.9rem;margin-bottom:8px;color:var(--muted);font-weight:600;
+text-transform:uppercase;letter-spacing:.5px}
+.meta{color:var(--muted);font-size:.83rem;margin-bottom:20px}
+.meta span{margin-right:18px}
+.card{background:var(--card);border:1px solid var(--border);
+border-radius:14px;padding:20px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:9px}
+.feat{font-size:.82rem;padding:7px 10px;background:var(--card2);
+border-radius:7px;border-left:2px solid var(--accent)}
+.feat .k{color:var(--muted);font-size:.76rem;display:block}
+.feat .v{font-weight:600}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.chip{background:var(--card2);border-radius:8px;padding:6px 13px;font-size:.79rem}
+.chip .l{color:var(--muted)}.chip .v{color:var(--green);font-weight:700}
+.wchip{background:var(--card2);border:1px solid var(--border);border-radius:16px;
+padding:4px 12px;font-size:.76rem;margin:3px;display:inline-block}
+.wchip b{color:var(--accent)}
+.mchip{background:#252a3d;border:1px solid var(--accent);border-radius:16px;
+padding:4px 12px;font-size:.76rem;margin:3px;display:inline-block}
+.mchip .f{color:var(--muted);font-family:Consolas,monospace;font-size:.7rem}
+
+/* ── Ana tablo — tek ekrana sığacak şekilde sıkıştırılmış ── */
+/* ── Ana tablo — kompakt ama esnek ── */
+table{width:100%;border-collapse:collapse;font-size:.79rem}
+th{background:#1a1e2c;color:var(--muted);text-align:left;padding:7px 6px;
+border-bottom:1px solid var(--border);font-size:.67rem;white-space:nowrap;
+text-transform:uppercase;letter-spacing:.2px}
+td{padding:7px 6px;border-bottom:1px solid #1a1e2c;vertical-align:middle}
+tbody tr.row:hover td{background:#1a1e2c}
+
+/* Ürün adı tek satırda kalsın, taşarsa ... ile kesilsin */
+#t td:nth-child(2){max-width:290px;overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+/* Skor sütunu — daire + sayı, dar */
+#t th:nth-child(3),#t td:nth-child(3){white-space:nowrap;width:78px}
+/* İşlemci sütunu — tam ad sığsın */
+#t td:nth-child(9){max-width:190px;overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+/* Model + hibrit sütunları dar ve ortalı */
+#t th:nth-child(n+10),#t td:nth-child(n+10){text-align:center;padding:7px 3px}
+.tbl-wrap{overflow-x:auto;border-radius:8px}
+
+/* Skor göstergesi — renkli daire + sayı (çubuk yerine, yer tasarrufu) */
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;
+margin-right:6px;vertical-align:middle;
+box-shadow:0 0 0 2px rgba(255,255,255,.05)}
+.sc{font-weight:700;white-space:nowrap;font-size:.78rem;vertical-align:middle}
+.mini{font-size:.7rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hyb-cell{font-size:.7rem;white-space:nowrap;
+font-variant-numeric:tabular-nums;background:#161d15;text-align:center}
+.rank{color:var(--muted);font-weight:700;white-space:nowrap;font-size:.72rem}
+.price{color:var(--yellow);font-weight:600;white-space:nowrap;font-size:.72rem}
+.list-price{color:#6b7590;text-decoration:line-through;
+font-size:.62rem;display:block;line-height:1.1}
+.disc-badge{background:#4ade80;color:#0d0f16;border-radius:3px;
+padding:0 3px;font-size:.58rem;font-weight:700;margin-left:3px}
+.local-rank{display:none;background:var(--accent);color:#fff;
+border-radius:8px;padding:0 5px;font-size:.62rem;font-weight:700;
+margin-left:3px;vertical-align:middle}
+
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+details summary{cursor:pointer;color:var(--accent);font-size:.78rem;
+padding:3px 0;list-style:none;user-select:none}
+details summary::-webkit-details-marker{display:none}
+details summary:before{content:'▸ ';transition:.2s}
+details[open] summary:before{content:'▾ '}
+
+/* ── Detay tablosu — genişleyebilir ── */
+.dbox{margin:10px 0 14px 0;background:#12151f;border-radius:8px;
+padding:14px;border:1px solid var(--border);overflow-x:auto}
+.dbox table{font-size:.76rem;margin-bottom:14px;table-layout:auto;width:auto;
+min-width:100%}
+.dbox th{background:transparent;padding:5px 9px;font-size:.68rem;
+white-space:nowrap}
+.dbox td{padding:5px 9px;border-bottom:1px solid #1a1e2c;white-space:nowrap}
+.dbox h4{font-size:.75rem;color:var(--muted);margin:0 0 8px 0;
+text-transform:uppercase;letter-spacing:.4px}
+.cname{color:var(--text);font-weight:600}
+.cw{color:var(--muted);font-size:.72rem}
+
+input{background:var(--card2);border:1px solid var(--border);color:var(--text);
+border-radius:8px;padding:9px 14px;width:300px;font-size:.85rem;outline:none}
+input:focus{border-color:var(--accent)}
+.note{font-size:.77rem;color:var(--muted);margin-top:12px;line-height:1.7}
+.note b{color:var(--text)}
+footer{margin-top:30px;color:var(--muted);font-size:.78rem;text-align:center}
+.formula{background:#12151f;border-radius:8px;padding:12px 16px;
+font-family:'Consolas',monospace;font-size:.78rem;color:var(--muted);
+margin-top:10px;line-height:1.8;border:1px solid var(--border)}
+.formula b{color:var(--accent)}
+
+th.sortable{cursor:pointer;user-select:none;transition:.15s}
+th.sortable:hover{background:#242a3d;color:var(--accent)}
+th.sortable:after{content:'⇅';opacity:.25;font-size:.8em;margin-left:1px}
+th.sorted-desc{color:var(--accent);background:#242a3d}
+th.sorted-desc:after{content:'▼';opacity:1}
+th.sorted-asc{color:var(--accent);background:#242a3d}
+th.sorted-asc:after{content:'▲';opacity:1}
+th.hybrid-col{background:#1f2a1e;color:var(--hyb)}
+th.sortable.hybrid-col:hover{background:#25321f;color:var(--green)}
+th.hybrid-col.sorted-desc,th.hybrid-col.sorted-asc{
+background:#25321f;color:var(--green)}
+.col-group{font-size:.6rem;letter-spacing:.4px;text-align:center;
+padding:3px 0;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.grp-model{background:#1a1e2c;color:var(--accent)}
+.grp-hybrid{background:#1f2a1e;color:var(--hyb)}
+.grp-none{background:transparent}
+
+#sortinfo{display:none;background:#1a1e2c;border-left:3px solid var(--accent);
+border-radius:6px;padding:9px 14px;font-size:.8rem;margin-bottom:12px}
+.sorthint{font-size:.77rem;color:var(--muted);margin-bottom:10px}
+.sorthint b{color:var(--accent)}
+.warnbox{background:#2d2410;border-left:3px solid #facc15;border-radius:6px;
+padding:11px 15px;font-size:.79rem;color:#e4e8f0;margin-bottom:14px;
+line-height:1.65}
+.warnbox b{color:#facc15}
+.spread{display:flex;gap:18px;flex-wrap:wrap;font-size:.78rem;
+color:var(--muted);margin-top:8px}
+.spread b{color:var(--text)}
+.legend{font-size:.7rem;color:var(--muted);margin-top:8px;line-height:1.8}
+.legend code{background:#1e2230;border-radius:3px;padding:1px 5px;
+color:var(--text);font-size:.68rem}
+</style></head><body>
+
+<h1>Gaming Laptop Benzerlik Raporu</h1>
+<div class="meta">
+<span>14.09.2026 20:27:55</span>
+<span>1 model</span>
+<span>6 metrik</span>
+<span>1 parça</span>
+<span>560 ürün tarandı</span>
+<span>20 sonuç</span>
+<span style="color:#4ade80">20 indirimli</span>
+<span style="color:#a3e635">HİBRİT MOD</span>
+</div>
+
+<div class="card">
+<h2>Aranan Ürün</h2>
+<div style="margin-bottom:6px"><strong style="font-size:1rem">
+Laptop Modelleri</strong>
+<span class="price" style="margin-left:12px;font-size:.9rem"></span></div>
+<a href="https://www.hepsiburada.com/laptop-notebook-dizustu-bilgisayarlar-c-98?filtreler=kullanimamaci:Oyun%20ve%20E%C4%9Flence,Oyun
+
+https://www.hepsiburada.com/casper-excalibur-g870-intel-core-i7-13620h-24gb-1tb-ssd-rtx5060-freedos-15-6-165hz-tasinabilir-bilgisayar-g870-1362-cf60x-c-p-HBCV0000A9HHKX" target="_blank" style="font-size:.78rem">
+https://www.hepsiburada.com/laptop-notebook-dizustu-bilgisayarlar-c-98?filtreler=kullanimamaci:</a>
+
+<h3 style="margin-top:18px">Tüm Özellikler</h3>
+<div class="grid"><div class="feat"><span class="k">Marka</span><span class="v">Dell</span></div><div class="feat"><span class="k">Model</span><span class="v">Eri</span></div></div>
+
+<h3 style="margin-top:18px">Vektör Uzayına Giren Parça Metinleri</h3>
+<div class="grid"><div class="feat" style="border-left-color:#facc15"><span class="k">Marka &amp; Model · ağırlık 1.0</span><span class="v" style="font-size:.78rem;font-weight:400">Marka &amp; Model: marka Dell, model Eri</span></div></div>
+
+<div class="chips"><div class="chip"><span class="l">Kazıma </span><span class="v">31205.4 ms</span></div><div class="chip"><span class="l">Normalize </span><span class="v">0.2 ms</span></div><div class="chip"><span class="l">Embedding </span><span class="v">0.3 ms</span></div><div class="chip"><span class="l">Arama </span><span class="v">14.5 ms</span></div><div class="chip"><span class="l">Birleştirme </span><span class="v">28.9 ms</span></div><div class="chip"><span class="l">TOPLAM </span><span class="v">31258.3 ms</span></div></div>
+<div style="margin-top:12px"><span class="wchip">custom-word2vec <span class="cw">(★W2V)</span> <b>15ms</b></span></div>
+</div>
+
+<div class="card">
+<h2>Hesaplama Yöntemi</h2>
+
+<h3>Kullanılan Benzerlik Metrikleri (6)</h3>
+<div style="margin-bottom:14px"><span class="mchip">Cosine Similarity<br><span class="f">cos(A,B) = A·B / (||A||·||B||)</span></span><span class="mchip">Dot Product<br><span class="f">A·B = Σ(aᵢ × bᵢ)</span></span><span class="mchip">Euclidean Distance<br><span class="f">sim = 1 / (1 + √(Σ(aᵢ-bᵢ)²))</span></span><span class="mchip">Manhattan Distance<br><span class="f">sim = 1 / (1 + Σ|aᵢ-bᵢ|/d)</span></span><span class="mchip">Chebyshev Distance<br><span class="f">sim = 1 / (1 + max|aᵢ-bᵢ|)</span></span><span class="mchip">Angular Similarity<br><span class="f">sim = 1 - arccos(cos)/π</span></span></div>
+
+<h3>Parça Ağırlıkları</h3>
+<div style="margin-bottom:10px"><span class="wchip">Marka &amp; Model <b>×1.0</b></span></div>
+
+<div class="formula">
+<b>1)</b> Her model, her parçayı ayrı embed eder ve kendi vektör uzayında arar<br>
+<b>2)</b> parça_skoru = seçili metriklerin ortalaması<br>
+<b>3)</b> model_skoru = Σ(parça_skoru × ağırlık) ÷ Σ(ağırlık)<br>
+<b>4)</b> embedding_skoru = tüm model skorlarının aritmetik ortalaması<br><b>5)</b> hibrit_skor = embedding×0.55 + jaccard×0.15 + n-gram×0.15 + numeric×0.15<br>
+<b>·</b> sapma = modeller arası standart sapma (düşük = modeller hemfikir)
+</div>
+
+<h3 style="margin-top:16px">Hibrit Bileşenler</h3>
+<div style="margin-bottom:10px"><span class="mchip" style="border-color:#a3e635">Embedding <span class="cw">(EMB)</span> <b style="color:#a3e635">×0.55</b><br><span class="f">Vektör benzerliği (tüm modellerin ortalaması)</span></span><span class="mchip" style="border-color:#a3e635">Jaccard <span class="cw">(JAC)</span> <b style="color:#a3e635">×0.15</b><br><span class="f">Token kümesi kesişimi: |A∩B| / |A∪B|</span></span><span class="mchip" style="border-color:#a3e635">N-gram <span class="cw">(NGR)</span> <b style="color:#a3e635">×0.15</b><br><span class="f">Karakter 3-gram örtüşmesi (Dice katsayısı)</span></span><span class="mchip" style="border-color:#a3e635">Numeric <span class="cw">(NUM)</span> <b style="color:#a3e635">×0.15</b><br><span class="f">Sayısal yakınlık: min(a,b) / max(a,b)</span></span></div>
+<div class="formula" style="border-color:#3a4a2f">
+Embedding tek başına sayısal farkları zayıf ayırt eder —
+<b>RTX 2050</b> ile <b>RTX 5060</b> metinsel olarak benzer görünür.<br>
+Hibrit mod vektör benzerliğine üç ölçüt daha ekler:
+<b>Jaccard</b> ortak kelime oranını, <b>N-gram</b> yazım benzerliğini,
+<b>Numeric</b> ise sayısal büyüklük oranını ölçer.<br>
+Bu üç ölçüt <b>her parça için ayrı ayrı</b> hesaplanır, sonra parça
+ağırlıklarıyla ortalanır. Satır detayında hangi parçanın sayısal olarak
+ne kadar uzak olduğu tek tek görülür.
+</div>
+
+<h3 style="margin-top:16px">Skor Dağılımı</h3>
+<div class="spread">
+<span>En yüksek: <b>0.8308</b></span>
+<span>En düşük: <b>0.8139</b></span>
+<span>Aralık: <b>0.0169</b></span>
+<span>Ortalama: <b>0.8173</b></span>
+</div>
+</div>
+
+<div class="card">
+<h2>Sonuçlar — Genel Skora Göre (20)</h2>
+
+<div class="warnbox">
+<b>⚠ Skorlar dar bir aralıkta (0.814 – 0.831)</b><br>
+Tüm ürünler aynı kategoride olduğu için embedding vektörleri birbirine yakın.
+Mutlak skor "ne kadar benzer" değil, <b>"bu set içinde ne kadar yakın"</b> demektir.
+Yanındaki <b>%</b> değeri göreceli konumu gösterir.<br>
+
+</div>
+
+<div class="sorthint">
+<b>Genel Skor</b>, <b>Sapma</b>, herhangi bir <b>model</b> veya
+<b>hibrit</b> sütununa tıklayarak sıralayabilirsiniz.
+Ürün numaraları (<b>#</b>) genel sıralamayı gösterir ve değişmez;
+<b>→</b> rozeti o sütundaki sırayı gösterir.
+Sütun başlığına fare ile gelirseniz tam adı görünür.
+</div>
+
+<div style="margin-bottom:12px;display:flex;gap:10px;align-items:center">
+<input id="f" oninput="ft()" placeholder="Filtrele — marka, GPU, RAM, işlemci…">
+<button onclick="resetSort()" style="background:#1e2230;color:#e4e8f0;
+border:1px solid #2a2f42;border-radius:8px;padding:9px 16px;
+font-size:.82rem;cursor:pointer">Genel Sıralamaya Dön</button>
+</div>
+
+<div id="sortinfo"></div>
+
+<div class="tbl-wrap">
+<table id="t"><thead>
+<tr><th colspan="9" class="col-group grp-none"></th><th colspan="1" class="col-group grp-model">Embedding Modelleri</th><th colspan="4" class="col-group grp-hybrid">Hibrit</th></tr>
+<tr>
+<th>#</th><th>Ürün</th>
+<th class="sortable" data-full="Genel Skor" onclick="sortBy(2, this)">Skor</th>
+<th class="sortable" data-full="Sapma" onclick="sortBy(3, this)">Sapma</th>
+<th>Fiyat</th><th>GPU</th><th>RAM</th><th>Depo</th><th>İşlemci</th>
+<th class="sortable" data-full="custom-word2vec" title="custom-word2vec — bu modele göre sırala" onclick="sortBy(9, this)" style="color:#7c6cff;font-weight:700">★W2V</th><th class="sortable hybrid-col" data-full="Embedding" title="Embedding (×0.55) — Vektör benzerliği (tüm modellerin ortalaması)" onclick="sortBy(10, this)">EMB</th><th class="sortable hybrid-col" data-full="Jaccard" title="Jaccard (×0.15) — Token kümesi kesişimi: |A∩B| / |A∪B|" onclick="sortBy(11, this)">JAC</th><th class="sortable hybrid-col" data-full="N-gram" title="N-gram (×0.15) — Karakter 3-gram örtüşmesi (Dice katsayısı)" onclick="sortBy(12, this)">NGR</th><th class="sortable hybrid-col" data-full="Numeric" title="Numeric (×0.15) — Sayısal yakınlık: min(a,b) / max(a,b)" onclick="sortBy(13, this)">NUM</th>
+</tr></thead><tbody><tr class="row" data-rank="1">
+<td class="rank">#1<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16-aurora-intel-core-7-240h-64gb-ddr5-1tb-ssd-rtx5060-8gb-16-inc-2k-wqxga-120hz-wva-ubuntu-gaming-laptop-ac16250-c71615u56nv4-2-yil-yerinde-servis-garantisi-p-HBCV0000AL2QH3" target="_blank" title="Dell Alienware 16 Aurora Intel Core 7-240H 64GB DDR5 1TB SSD RTX5060 8GB 16 inç 2K WQXGA 120Hz WVA Ubuntu Gaming Laptop (AC16250-C71615U56Nv4) – 2 Yıl Yerinde Servis Garantisi">Dell Alienware 16 Aurora Intel Core 7-240H 64GB DDR5 1TB SSD</a></td>
+<td><span class="dot" style="background:#4ade80" title="Bu sonuç setinde %100 yakınlık"></span><span class="sc" style="color:#a3e635">0.831</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">106.442,97 TL</span>101.120,82 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">64 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core 7 240H">Intel Core 7 240H</td>
+<td class="mini" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#facc15">0.643</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.945</td><td class="mini" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#facc15">0.643</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9882</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#4ade80;font-weight:700">1.0000</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.8218</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9852</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9436</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9308</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9449</td><td class="mini" style="color:#6b7590">0.5197</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6429</td><td class="mini" style="color:#6b7590">0.0964</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.9449</b> → Hibrit sonrası: <b style="color:#a3e635">0.8308</b></div>
+</div></details></td></tr><tr class="row" data-rank="2">
+<td class="rank">#2<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16-aurora-intel-core-7-240h-16gb-ddr5-2tb-ssd-rtx5060-8gb-16-inc-2k-wqxga-120hz-wva-ubuntu-gaming-laptop-ac16250-c71615u56nv1-2-yil-yerinde-servis-garantisi-p-HBCV0000AL12K4" target="_blank" title="Dell Alienware 16 Aurora Intel Core 7-240H 16GB DDR5 2TB SSD RTX5060 8GB 16 inç 2K WQXGA 120Hz WVA Ubuntu Gaming Laptop (AC16250-C71615U56Nv1) – 2 Yıl Yerinde Servis Garantisi">Dell Alienware 16 Aurora Intel Core 7-240H 16GB DDR5 2TB SSD</a></td>
+<td><span class="dot" style="background:#4ade80" title="Bu sonuç setinde %100 yakınlık"></span><span class="sc" style="color:#a3e635">0.831</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">70.712,55 TL</span>67.176,92 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">16 GB</td>
+<td class="mini">2 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core 7 240H">Intel Core 7 240H</td>
+<td class="mini" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#facc15">0.643</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.945</td><td class="mini" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#facc15">0.643</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9882</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#4ade80;font-weight:700">1.0000</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.8218</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9852</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9436</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9308</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9449</td><td class="mini" style="color:#6b7590">0.5197</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6429</td><td class="mini" style="color:#6b7590">0.0964</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.9449</b> → Hibrit sonrası: <b style="color:#a3e635">0.8308</b></div>
+</div></details></td></tr><tr class="row" data-rank="3">
+<td class="rank">#3<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16-aurora-intel-core-7-240h-64gb-ddr5-2tb-ssd-rtx5060-8gb-16-inc-2k-wqxga-120hz-wva-ubuntu-gaming-laptop-ac16250-c71615u56nv5-2-yil-yerinde-servis-garantisi-p-HBCV0000AL2TK1" target="_blank" title="Dell Alienware 16 Aurora Intel Core 7-240H 64GB DDR5 2TB SSD RTX5060 8GB 16 inç 2K WQXGA 120Hz WVA Ubuntu Gaming Laptop (AC16250-C71615U56Nv5) – 2 Yıl Yerinde Servis Garantisi">Dell Alienware 16 Aurora Intel Core 7-240H 64GB DDR5 2TB SSD</a></td>
+<td><span class="dot" style="background:#4ade80" title="Bu sonuç setinde %100 yakınlık"></span><span class="sc" style="color:#a3e635">0.831</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">111.967,61 TL</span>106.369,23 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">64 GB</td>
+<td class="mini">2 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core 7 240H">Intel Core 7 240H</td>
+<td class="mini" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#facc15">0.643</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.945</td><td class="mini" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#facc15">0.643</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9882</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#4ade80;font-weight:700">1.0000</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.8218</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9852</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9436</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9308</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9449</td><td class="mini" style="color:#6b7590">0.5197</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6429</td><td class="mini" style="color:#6b7590">0.0964</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.9449</b> → Hibrit sonrası: <b style="color:#a3e635">0.8308</b></div>
+</div></details></td></tr><tr class="row" data-rank="4">
+<td class="rank">#4<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16-aurora-intel-core-7-240h-16gb-ddr5-1tb-ssd-rtx-5060-8gb-16-inc-2k-wqxga-120hz-wva-ubuntu-gaming-laptop-ac16250-c71615u56n-2-yil-yerinde-servis-garantisi-p-HBCV0000AIJEE7" target="_blank" title="Dell Alienware 16 Aurora Intel Core 7-240H 16GB DDR5 1TB SSD RTX 5060 8GB 16 inç 2K WQXGA 120Hz WVA Ubuntu Gaming Laptop (AC16250-C71615U56N) – 2 Yıl Yerinde Servis Garantisi">Dell Alienware 16 Aurora Intel Core 7-240H 16GB DDR5 1TB SSD</a></td>
+<td><span class="dot" style="background:#4ade80" title="Bu sonuç setinde %100 yakınlık"></span><span class="sc" style="color:#a3e635">0.831</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">67.136,67 TL</span>63.779,84 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">16 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core 7 240H">Intel Core 7 240H</td>
+<td class="mini" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#facc15">0.643</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.945</td><td class="mini" style="color:#4ade80">0.945</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#facc15">0.643</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9882</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#4ade80;font-weight:700">1.0000</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.8218</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9852</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9436</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9308</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.9449</td><td class="mini" style="color:#6b7590">0.5197</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6429</td><td class="mini" style="color:#6b7590">0.0964</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.9449</b> → Hibrit sonrası: <b style="color:#a3e635">0.8308</b></div>
+</div></details></td></tr><tr class="row" data-rank="5">
+<td class="rank">#5<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16-aurora-intel-core-7-240h-32gb-ddr5-2tb-ssd-rtx5060-8gb-16-inc-2k-wqxga-120hz-wva-windows-11-home-tasinabilir-bilgisayar-ac16250-c716156wv2-p-HBCV00009K3V5V" target="_blank" title="Dell Alienware 16 Aurora Intel Core 7-240H 32GB DDR5 2TB SSD RTX5060 8GB 16 inç 2K WQXGA 120Hz WVA windows 11 Home Taşınabilir bilgisayar (AC16250-C716156Wv2)">Dell Alienware 16 Aurora Intel Core 7-240H 32GB DDR5 2TB SSD</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">106.459 TL</span>101.136,05 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">32 GB</td>
+<td class="mini">2 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core 7 240H">Intel Core 7 240H</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="6">
+<td class="rank">#6<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16x-aurora-ac16251-ultra-7-255hx-16gb-1tb-512gb-ssd-8gb-rtx5060-115w-16-wqxga-240hz-windows-11-p-HBCV0000ARZJRX" target="_blank" title="Dell Alienware 16X Aurora AC16251 Ultra 7 255HX 16GB 1tb + 512GB SSD 8gb RTX5060 115W 16 Wqxga 240Hz Windows 11">Dell Alienware 16X Aurora AC16251 Ultra 7 255HX 16GB 1tb + 5</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">84.479,04 TL</span>80.255,09 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">16 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core Ultra 7 255HX">Intel Core Ultra 7 255HX</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="7">
+<td class="rank">#7<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16x-aurora-ac16251-ultra-9-275hx-16gb-2tb-ssd-8gb-rtx5060-115w-16-wqxga-240hz-windows-11-p-HBCV0000ARZKVG" target="_blank" title="Dell Alienware 16X Aurora AC16251 Ultra 9 275HX 16GB 2tb SSD 8gb RTX5060 115W 16 Wqxga 240Hz Windows 11">Dell Alienware 16X Aurora AC16251 Ultra 9 275HX 16GB 2tb SSD</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">103.477,44 TL</span>98.303,57 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">16 GB</td>
+<td class="mini">2 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core Ultra 9 275HX">Intel Core Ultra 9 275HX</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="8">
+<td class="rank">#8<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16x-aurora-ac16251-ultra-9-275hx-16gb-1tb-ssd-8gb-rtx5060-115w-16-wqxga-240hz-windows-11-p-HBCV00009Z6XWI" target="_blank" title="Dell Alienware 16X Aurora AC16251 Ultra 9 275HX 16GB 1tb SSD 8gb RTX5060 115W 16 Wqxga 240Hz Windows 11">Dell Alienware 16X Aurora AC16251 Ultra 9 275HX 16GB 1tb SSD</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">91.755,14 TL</span>87.167,38 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">16 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core Ultra 9 275HX">Intel Core Ultra 9 275HX</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="9">
+<td class="rank">#9<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16x-aurora-ac16251-ultra-9-275hx-16gb-1tb-512gb-ssd-8gb-rtx5060-115w-16-wqxga-240hz-windows-11-p-HBCV0000AS12IP" target="_blank" title="Dell Alienware 16X Aurora AC16251 Ultra 9 275HX 16GB 1tb + 512GB SSD 8gb RTX5060 115W 16 Wqxga 240Hz Windows 11">Dell Alienware 16X Aurora AC16251 Ultra 9 275HX 16GB 1tb + 5</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">98.475,84 TL</span>93.552,05 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">16 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core Ultra 9 275HX">Intel Core Ultra 9 275HX</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="10">
+<td class="rank">#10<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16x-aurora-ac16251-ultra-9-275hx-32gb-1tb-ssd-8gb-rtx5060-115w-16-wqxga-240hz-windows-11-p-HBCV0000A2OABG" target="_blank" title="Dell Alienware 16X Aurora AC16251 Ultra 9 275HX 32GB 1tb SSD 8gb RTX5060 115W 16 Wqxga 240Hz Windows 11">Dell Alienware 16X Aurora AC16251 Ultra 9 275HX 32GB 1tb SSD</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">118.472,64 TL</span>112.549,01 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">32 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core Ultra 9 275HX">Intel Core Ultra 9 275HX</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="11">
+<td class="rank">#11<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16x-aurora-ac16251-ultra-9-275hx-64gb-1tb-ssd-8gb-rtx5060-115w-16-wqxga-240hz-windows-11-p-HBCV0000A2HOAB" target="_blank" title="Dell Alienware 16X Aurora AC16251 Ultra 9 275HX 64GB 1tb SSD 8gb RTX5060 115W 16 Wqxga 240Hz Windows 11">Dell Alienware 16X Aurora AC16251 Ultra 9 275HX 64GB 1tb SSD</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">144.095,04 TL</span>136.890,29 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">64 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core Ultra 9 275HX">Intel Core Ultra 9 275HX</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="12">
+<td class="rank">#12<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16x-aurora-ac16251-ultra-7-255hx-32gb-1tb-ssd-8gb-rtx5060-115w-16-wqxga-240hz-windows-11-p-HBCV0000A2POIY" target="_blank" title="Dell Alienware 16X Aurora AC16251 Ultra 7 255HX 32GB 1tb SSD 8gb RTX5060 115W 16 Wqxga 240Hz Windows 11">Dell Alienware 16X Aurora AC16251 Ultra 7 255HX 32GB 1tb SSD</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">104.475,84 TL</span>99.252,05 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">32 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core Ultra 7 255HX">Intel Core Ultra 7 255HX</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="13">
+<td class="rank">#13<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16-aurora-intel-core-7-240h-16gb-ddr5-1tb-ssd-rtx5060-8gb-80w-16-inc-2k-wqxga-120hz-wva-windows-11-home-tasinabilir-bilgisayar-ac16250-c716156w-p-HBCV000095IGPC" target="_blank" title="Dell Alienware 16 Aurora Intel Core 7-240H 16GB DDR5 1TB SSD RTX5060 8GB 80W 16 inç 2K WQXGA 120Hz WVA Windows 11 Home Taşınabilir Bilgisayar (AC16250-C716156W)">Dell Alienware 16 Aurora Intel Core 7-240H 16GB DDR5 1TB SSD</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">70.343,61 TL</span>66.826,43 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">16 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core 7 240H">Intel Core 7 240H</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="14">
+<td class="rank">#14<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16x-aurora-ac16251-ultra-7-255hx-16gb-1tb-ssd-8gb-rtx5060-115w-16-wqxga-240hz-windows-11-p-HBCV00009YKTH4" target="_blank" title="Dell Alienware 16X Aurora AC16251 Ultra 7 255HX 16GB 1tb SSD 8gb RTX5060 115W 16 Wqxga 240Hz Windows 11">Dell Alienware 16X Aurora AC16251 Ultra 7 255HX 16GB 1tb SSD</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">78.800,90 TL</span>74.860,85 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">16 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core Ultra 7 255HX">Intel Core Ultra 7 255HX</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="15">
+<td class="rank">#15<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16x-aurora-ac16251-ultra-9-275hx-64gb-2tb-ssd-8gb-rtx5060-115w-16-wqxga-240hz-windows-11-p-HBCV0000A2P90P" target="_blank" title="Dell Alienware 16X Aurora AC16251 Ultra 9 275HX 64GB 2tb SSD 8gb RTX5060 115W 16 Wqxga 240Hz Windows 11">Dell Alienware 16X Aurora AC16251 Ultra 9 275HX 64GB 2tb SSD</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">153.464,64 TL</span>145.791,41 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">64 GB</td>
+<td class="mini">2 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core Ultra 9 275HX">Intel Core Ultra 9 275HX</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="16">
+<td class="rank">#16<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16x-aurora-ac16251-ultra-7-255hx-32gb-2tb-ssd-8gb-rtx5060-115w-16-wqxga-240hz-windows-11-p-HBCV0000A2PPEF" target="_blank" title="Dell Alienware 16X Aurora AC16251 Ultra 7 255HX 32GB 2tb SSD 8gb RTX5060 115W 16 Wqxga 240Hz Windows 11">Dell Alienware 16X Aurora AC16251 Ultra 7 255HX 32GB 2tb SSD</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">113.855,04 TL</span>108.162,29 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">32 GB</td>
+<td class="mini">2 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core Ultra 7 255HX">Intel Core Ultra 7 255HX</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="17">
+<td class="rank">#17<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16x-aurora-ac16251-ultra-7-255hx-16gb-2tb-ssd-8gb-rtx5060-115w-16-wqxga-240hz-windows-11-p-HBCV0000A2PNRI" target="_blank" title="Dell Alienware 16X Aurora AC16251 Ultra 7 255HX 16GB 2tb SSD 8gb RTX5060 115W 16 Wqxga 240Hz Windows 11">Dell Alienware 16X Aurora AC16251 Ultra 7 255HX 16GB 2tb SSD</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">89.480,64 TL</span>85.006,61 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">16 GB</td>
+<td class="mini">2 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core Ultra 7 255HX">Intel Core Ultra 7 255HX</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="18">
+<td class="rank">#18<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16x-aurora-ac16251-ultra-9-275hx-32gb-2tb-ssd-8gb-rtx5060-115w-16-wqxga-240hz-windows-11-p-HBCV0000A2HODS" target="_blank" title="Dell Alienware 16X Aurora AC16251 Ultra 9 275HX 32GB 2tb SSD 8gb RTX5060 115W 16 Wqxga 240Hz Windows 11">Dell Alienware 16X Aurora AC16251 Ultra 9 275HX 32GB 2tb SSD</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">127.851,84 TL</span>121.459,25 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">32 GB</td>
+<td class="mini">2 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core Ultra 9 275HX">Intel Core Ultra 9 275HX</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="19">
+<td class="rank">#19<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16x-aurora-ac16251-ultra-7-255hx-64gb-1tb-ssd-8gb-rtx5060-115w-16-wqxga-240hz-windows-11-p-HBCV0000A2PNOS" target="_blank" title="Dell Alienware 16X Aurora AC16251 Ultra 7 255HX 64GB 1tb SSD 8gb RTX5060 115W 16 Wqxga 240Hz Windows 11">Dell Alienware 16X Aurora AC16251 Ultra 7 255HX 64GB 1tb SSD</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">130.098,24 TL</span>123.593,33 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">64 GB</td>
+<td class="mini">1 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core Ultra 7 255HX">Intel Core Ultra 7 255HX</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr><tr class="row" data-rank="20">
+<td class="rank">#20<span class="local-rank"></span></td>
+<td><a href="https://www.hepsiburada.com/dell-alienware-16x-aurora-ac16251-ultra-7-255hx-64gb-2tb-ssd-8gb-rtx5060-115w-16-wqxga-240hz-windows-11-p-HBCV0000A2HODO" target="_blank" title="Dell Alienware 16X Aurora AC16251 Ultra 7 255HX 64GB 2tb SSD 8gb RTX5060 115W 16 Wqxga 240Hz Windows 11">Dell Alienware 16X Aurora AC16251 Ultra 7 255HX 64GB 2tb SSD</a></td>
+<td><span class="dot" style="background:#fb923c" title="Bu sonuç setinde %0 yakınlık"></span><span class="sc" style="color:#a3e635">0.814</span></td>
+<td class="mini">±0.000</td>
+<td class="price"><span class="list-price">139.467,84 TL</span>132.494,45 TL<span class="disc-badge">%5</span></td>
+<td class="mini">RTX 5060</td>
+<td class="mini">64 GB</td>
+<td class="mini">2 TB SSD</td>
+<td class="mini<td class="mini" title="Intel Core Ultra 7 255HX">Intel Core Ultra 7 255HX</td>
+<td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td>
+</tr>
+<tr class="detail"><td colspan="14" style="padding:0 9px 12px 32px">
+<details><summary>Parça bazlı benzerlik detayı</summary>
+<div class="dbox">
+<h4>Parça Bazlı Skorlar — Model + Hibrit</h4>
+<table><thead><tr>
+<th rowspan="2" style="vertical-align:bottom">Parça</th>
+<th rowspan="2" style="vertical-align:bottom">Emb.<br>Ort.</th>
+<th colspan="1" class="col-group grp-model">Embedding Modelleri</th>
+<th colspan="3" class="col-group grp-hybrid">Hibrit</th>
+</tr>
+<tr><th style="text-transform:none;color:#7c6cff;font-weight:700">★ kendi modelim</th><th class="hybrid-col" style="text-transform:none">Jaccard</th><th class="hybrid-col" style="text-transform:none">N-gram</th><th class="hybrid-col" style="text-transform:none">Numeric</th></tr></thead>
+<tbody><tr><td class="cname">Marka &amp; Model <span class="cw">×1.0</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.880</td><td class="mini" style="color:#4ade80">0.880</td><td class="hyb-cell" style="color:#facc15">0.600</td><td class="hyb-cell" style="color:#a3e635">0.786</td><td class="hyb-cell">—</td></tr></tbody></table>
+<h4>Metrik Dağılımı</h4><table><thead><tr><th>Metrik</th><th>Skor</th></tr></thead><tbody><tr><td class="cname">Cosine Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.9633</td></tr><tr><td class="cname">Dot Product</td><td class="mini" style="color:#a3e635;font-weight:700">0.8243</td></tr><tr><td class="cname">Euclidean Distance</td><td class="mini" style="color:#a3e635;font-weight:700">0.7230</td></tr><tr><td class="cname">Manhattan Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9734</td></tr><tr><td class="cname">Chebyshev Distance</td><td class="mini" style="color:#4ade80;font-weight:700">0.9183</td></tr><tr><td class="cname">Angular Similarity</td><td class="mini" style="color:#4ade80;font-weight:700">0.8773</td></tr></tbody></table><h4>Hibrit Hesaplama (Genel)</h4><table><thead><tr><th>Bileşen</th><th>Skor</th><th>Katkı</th><th>Açıklama</th></tr></thead><tbody><tr><td class="cname">Embedding <span class="cw">(EMB) ×0.55</span></td><td class="mini" style="color:#4ade80;font-weight:700">0.8799</td><td class="mini" style="color:#6b7590">0.4840</td><td class="cw">Vektör benzerliği (tüm modellerin ortalaması)</td></tr><tr><td class="cname">Jaccard <span class="cw">(JAC) ×0.15</span></td><td class="mini" style="color:#facc15;font-weight:700">0.6000</td><td class="mini" style="color:#6b7590">0.0900</td><td class="cw">Token kümesi kesişimi: |A∩B| / |A∪B|</td></tr><tr><td class="cname">N-gram <span class="cw">(NGR) ×0.15</span></td><td class="mini" style="color:#a3e635;font-weight:700">0.7857</td><td class="mini" style="color:#6b7590">0.1179</td><td class="cw">Karakter 3-gram örtüşmesi (Dice katsayısı)</td></tr></tbody></table><div style="font-size:.75rem;color:#6b7590;margin-top:-6px">Embedding (hibrit öncesi): <b style="color:#e4e8f0">0.8799</b> → Hibrit sonrası: <b style="color:#a3e635">0.8139</b></div>
+</div></details></td></tr></tbody></table></div>
+
+<div class="legend"><b>Skor dairesi</b> — bu sonuç setindeki göreceli konum:&nbsp; <span class="dot" style="background:#4ade80"></span>çok yakın&nbsp;&nbsp; <span class="dot" style="background:#a3e635"></span>yakın&nbsp;&nbsp; <span class="dot" style="background:#facc15"></span>orta&nbsp;&nbsp; <span class="dot" style="background:#fb923c"></span>uzak<br><span style="opacity:.7">Dairenin üzerine gelince yüzde değeri görünür. Yanındaki sayı ham skordur.</span><br><br><b>Sütun kısaltmaları:</b><br><code>★W2V</code> custom-word2vec<br><code>EMB</code> Embedding · <code>JAC</code> Jaccard · <code>NGR</code> N-gram · <code>NUM</code> Numeric</div>
+
+<div class="note">
+<b>Skorlar göreceli okunmalı</b>: tüm ürünler aynı kategoride olduğu için
+embedding skorları dar bir aralıkta toplanır. Skorun yanındaki <b>%</b>
+bu sonuç setindeki konumu gösterir (100% = en yakın, 0% = en uzak).<br>
+<b>Skor</b>: hibrit formülün sonucu ·
+<b>Sapma</b>: modeller arası standart sapma — düşükse modeller aynı sonuca varmış ·
+<b>Fiyat</b>: üstü çizili değer liste fiyatı, yeşil rozet indirim oranı ·
+Her satırdaki <b>"Parça bazlı benzerlik detayı"</b> bağlantısı, o ürünün
+her parçası için her modelin verdiği skoru, o parçanın Jaccard/N-gram/Numeric değerlerini ve metrik dağılımını gösterir.
+</div>
+</div>
+
+<footer>Laptop Finder · 14.09.2026 20:27:55</footer>
+<script>
+// ─── Filtre ───────────────────────────────────────────────────────
+function ft(){
+  const q = document.getElementById('f').value.toLowerCase();
+  document.querySelectorAll('#t>tbody>tr.row').forEach(r=>{
+    const show = r.textContent.toLowerCase().includes(q);
+    r.style.display = show ? '' : 'none';
+    const d = r.nextElementSibling;
+    if (d && d.classList.contains('detail')) d.style.display = show ? '' : 'none';
+  });
+}
+
+// ─── Sıralama ─────────────────────────────────────────────────────
+// "#" numarası SABİT kalır — sadece fiziksel sıra değişir.
+let sortState = { col: null, dir: 'desc' };
+
+function sortBy(colIndex, header){
+  const tbody = document.querySelector('#t tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr.row'));
+
+  if (sortState.col === colIndex){
+    sortState.dir = sortState.dir === 'desc' ? 'asc' : 'desc';
+  } else {
+    sortState.col = colIndex;
+    // Sapma sütununda düşük değer daha iyi → artan
+    sortState.dir = (colIndex === 3) ? 'asc' : 'desc';
+  }
+
+  const pairs = rows.map(r => ({
+    row: r,
+    detail: (r.nextElementSibling &&
+             r.nextElementSibling.classList.contains('detail'))
+             ? r.nextElementSibling : null,
+    val: parseFloat(
+      (r.children[colIndex]?.textContent || '')
+        .replace(/[±#→%\s]/g, '')
+        .replace(',', '.')
+    )
+  }));
+
+  pairs.sort((a, b) => {
+    const av = isNaN(a.val) ? -Infinity : a.val;
+    const bv = isNaN(b.val) ? -Infinity : b.val;
+    return sortState.dir === 'desc' ? bv - av : av - bv;
+  });
+
+  pairs.forEach(p => {
+    tbody.appendChild(p.row);
+    if (p.detail) tbody.appendChild(p.detail);
+  });
+
+  document.querySelectorAll('#t thead th.sortable').forEach(th => {
+    th.classList.remove('sorted-asc', 'sorted-desc');
+  });
+  header.classList.add(sortState.dir === 'desc' ? 'sorted-desc' : 'sorted-asc');
+
+  pairs.forEach((p, i) => {
+    const badge = p.row.querySelector('.local-rank');
+    if (badge){
+      badge.textContent = '→' + (i + 1);
+      badge.style.display = 'inline-block';
+    }
+  });
+
+  const info = document.getElementById('sortinfo');
+  if (info){
+    const name = header.getAttribute('data-full') || header.textContent.trim();
+    info.innerHTML = '<b>' + name + '</b> sütununa göre sıralandı (' +
+      (sortState.dir === 'desc' ? 'yüksekten düşüğe' : 'düşükten yükseğe') +
+      ')  ·  <span style="color:#6b7590">#numara = genel sıra, ' +
+      '→numara = bu sütundaki sıra</span>';
+    info.style.display = 'block';
+  }
+}
+
+function resetSort(){
+  const tbody = document.querySelector('#t tbody');
+  const pairs = Array.from(tbody.querySelectorAll('tr.row')).map(r => ({
+    row: r,
+    detail: (r.nextElementSibling &&
+             r.nextElementSibling.classList.contains('detail'))
+             ? r.nextElementSibling : null,
+    val: parseInt(r.getAttribute('data-rank'))
+  }));
+  pairs.sort((a, b) => a.val - b.val);
+  pairs.forEach(p => {
+    tbody.appendChild(p.row);
+    if (p.detail) tbody.appendChild(p.detail);
+    const badge = p.row.querySelector('.local-rank');
+    if (badge) badge.style.display = 'none';
+  });
+  document.querySelectorAll('#t thead th.sortable').forEach(th => {
+    th.classList.remove('sorted-asc', 'sorted-desc');
+  });
+  sortState = { col: null, dir: 'desc' };
+  const info = document.getElementById('sortinfo');
+  if (info) info.style.display = 'none';
+}
+</script></body></html>

@@ -1,0 +1,38 @@
+# ─── Python artıkları ─────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ─── Sanal ortamlar ───────────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ─── Editör / VCS ─────────────────────────────────────────────────────
+.git/
+.gitignore
+.idea/
+.vscode/
+
+# ─── Ağır veya üretilen içerik ────────────────────────────────────────
+# Bunlar imaja girmez, docker-compose'da volume olarak bağlanır.
+# models/ birkaç GB — imaja koyarsan her build'de baştan kopyalanır.
+models/
+index/
+data/
+reports/
+logs/
+
+# ─── Diğer ────────────────────────────────────────────────────────────
+*.log
+*.zip
+*.tar.gz
+.env
+.DS_Store
+Thumbs.db
+
+# Makinenin tamamının pip freeze'i — Docker'da requirements.docker.txt kullanılıyor
+requirements.txt

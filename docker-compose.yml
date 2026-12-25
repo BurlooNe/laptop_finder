@@ -1,0 +1,38 @@
+services:
+  laptop-finder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: laptop-finder:latest
+    container_name: laptop-finder
+
+    ports:
+      - "6080:6080"      # noVNC → tarayıcıdan arayüz
+      - "5900:5900"      # doğrudan VNC istemcisi (isteğe bağlı)
+
+    # ─── Kalıcı veri ────────────────────────────────────────────────
+    # Hepsi bind mount: konteyner silinse de dosyalar Windows'ta kalır,
+    # Windows'ta değiştirdiğin dosya anında konteynerde görünür.
+    volumes:
+      - .:/app 
+      - ./models:/app/models       # ~GB'lık HF modelleri — imaja ASLA konulmaz
+      - ./index:/app/index         # vektör index'leri
+      - ./data:/app/data           # crawl çıktıları
+      - ./reports:/app/reports     # üretilen HTML raporlar
+      - ./logs:/app/logs
+
+    environment:
+      - SCREEN=1600x1000x24        # arayüz çözünürlüğü
+      - PYTHONUNBUFFERED=1
+      - OMP_NUM_THREADS=4
+
+    # Chromium /dev/shm'i hızlı tüketir; 64 MB varsayılan crawl'ı çökertir.
+    shm_size: "2gb"
+
+    # bge-m3 tek başına ~2.3 GB. settings.py'deki 2 GB RAM_LIMIT_BYTES ile
+    # birlikte düşün; Docker Desktop'a en az 6 GB bellek ayır.
+    mem_limit: 6g
+
+    stdin_open: true
+    tty: true
+    restart: unless-stopped

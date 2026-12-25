@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
+<title>Performans Karşılaştırması</title><style>
+:root{--bg:#0d0f16;--card:#171a24;--border:#2a2f42;--accent:#7c6cff;
+--text:#e4e8f0;--muted:#6b7590}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;
+padding:24px;font-size:14px;line-height:1.6}
+h1{color:var(--accent);font-size:1.5rem;margin-bottom:4px}
+.meta{color:var(--muted);font-size:.83rem;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--border);
+border-radius:14px;padding:20px;margin-bottom:18px}
+h2{font-size:1rem;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{background:#1a1e2c;color:var(--muted);text-align:left;padding:9px;
+font-size:.7rem;text-transform:uppercase;letter-spacing:.3px;
+border-bottom:1px solid var(--border)}
+td{padding:9px;border-bottom:1px solid #1a1e2c;vertical-align:middle}
+tr:hover td{background:#1a1e2c}
+.mk{font-weight:600}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.bar-bg{display:inline-block;width:70px;height:6px;background:#2a2f42;
+border-radius:3px;vertical-align:middle;margin-right:8px;overflow:hidden}
+.bar{height:100%;border-radius:3px}
+.v{font-size:.75rem;font-variant-numeric:tabular-nums}
+.note{font-size:.78rem;color:var(--muted);margin-top:14px;line-height:1.8}
+.note b{color:var(--text)}
+</style></head><body>
+
+<h1>Performans Karşılaştırması</h1>
+<div class="meta">13.08.2026 14:29 · 560 ürün · 7 model</div>
+
+<div class="card">
+<h2>Model Karşılaştırması</h2>
+<table><thead><tr>
+<th>Model</th><th class="num">Dim</th>
+<th>Embedding</th><th>Sorgu</th><th class="num">p95</th>
+<th>Model RAM</th><th class="num">Index Disk</th>
+<th class="num">Self-Ret.</th><th class="num">Self Skor</th>
+<th class="num">Konsensüs</th>
+</tr></thead><tbody><tr>
+<td class="mk">bge-m3</td>
+<td class="num">1024</td>
+<td><div class="bar-bg"><div class="bar" style="width:73%;background:#7c6cff"></div></div>
+    <span class="v">219.8 ms</span></td>
+<td><div class="bar-bg"><div class="bar" style="width:100%;background:#4ade80"></div></div>
+    <span class="v">687.8 ms</span></td>
+<td class="num">779.8</td>
+<td><div class="bar-bg"><div class="bar" style="width:100%;background:#facc15"></div></div>
+    <span class="v">620 MB</span></td>
+<td class="num">9.2 MB</td>
+<td class="num" style="color:#4ade80">
+    100%</td>
+<td class="num">1.0000</td>
+<td class="num">0.612</td>
+</tr><tr>
+<td class="mk">multilingual-e5-base</td>
+<td class="num">768</td>
+<td><div class="bar-bg"><div class="bar" style="width:23%;background:#7c6cff"></div></div>
+    <span class="v">69.4 ms</span></td>
+<td><div class="bar-bg"><div class="bar" style="width:20%;background:#4ade80"></div></div>
+    <span class="v">142.8 ms</span></td>
+<td class="num">152.0</td>
+<td><div class="bar-bg"><div class="bar" style="width:39%;background:#facc15"></div></div>
+    <span class="v">242 MB</span></td>
+<td class="num">7.1 MB</td>
+<td class="num" style="color:#4ade80">
+    100%</td>
+<td class="num">1.0000</td>
+<td class="num">0.631</td>
+</tr><tr>
+<td class="mk">mpnet-multilingual</td>
+<td class="num">768</td>
+<td><div class="bar-bg"><div class="bar" style="width:26%;background:#7c6cff"></div></div>
+    <span class="v">80.2 ms</span></td>
+<td><div class="bar-bg"><div class="bar" style="width:23%;background:#4ade80"></div></div>
+    <span class="v">164.3 ms</span></td>
+<td class="num">178.0</td>
+<td><div class="bar-bg"><div class="bar" style="width:37%;background:#facc15"></div></div>
+    <span class="v">234 MB</span></td>
+<td class="num">7.1 MB</td>
+<td class="num" style="color:#4ade80">
+    100%</td>
+<td class="num">1.0000</td>
+<td class="num">0.616</td>
+</tr><tr>
+<td class="mk">minilm-multilingual</td>
+<td class="num">384</td>
+<td><div class="bar-bg"><div class="bar" style="width:6%;background:#7c6cff"></div></div>
+    <span class="v">18.8 ms</span></td>
+<td><div class="bar-bg"><div class="bar" style="width:6%;background:#4ade80"></div></div>
+    <span class="v">47.7 ms</span></td>
+<td class="num">51.6</td>
+<td><div class="bar-bg"><div class="bar" style="width:35%;background:#facc15"></div></div>
+    <span class="v">219 MB</span></td>
+<td class="num">3.9 MB</td>
+<td class="num" style="color:#4ade80">
+    100%</td>
+<td class="num">1.0000</td>
+<td class="num">0.532</td>
+</tr><tr>
+<td class="mk">labse</td>
+<td class="num">768</td>
+<td><div class="bar-bg"><div class="bar" style="width:20%;background:#7c6cff"></div></div>
+    <span class="v">60.4 ms</span></td>
+<td><div class="bar-bg"><div class="bar" style="width:25%;background:#4ade80"></div></div>
+    <span class="v">176.2 ms</span></td>
+<td class="num">203.4</td>
+<td><div class="bar-bg"><div class="bar" style="width:14%;background:#facc15"></div></div>
+    <span class="v">90 MB</span></td>
+<td class="num">7.1 MB</td>
+<td class="num" style="color:#4ade80">
+    100%</td>
+<td class="num">1.0000</td>
+<td class="num">0.610</td>
+</tr><tr>
+<td class="mk">custom-word2vec</td>
+<td class="num">128</td>
+<td><div class="bar-bg"><div class="bar" style="width:0%;background:#7c6cff"></div></div>
+    <span class="v">0.2 ms</span></td>
+<td><div class="bar-bg"><div class="bar" style="width:0%;background:#4ade80"></div></div>
+    <span class="v">0.9 ms</span></td>
+<td class="num">1.6</td>
+<td><div class="bar-bg"><div class="bar" style="width:1%;background:#facc15"></div></div>
+    <span class="v">9 MB</span></td>
+<td class="num">1.8 MB</td>
+<td class="num" style="color:#4ade80">
+    100%</td>
+<td class="num">1.0000</td>
+<td class="num">0.570</td>
+</tr><tr>
+<td class="mk">multilingual-e5-large</td>
+<td class="num">1024</td>
+<td><div class="bar-bg"><div class="bar" style="width:100%;background:#7c6cff"></div></div>
+    <span class="v">297.9 ms</span></td>
+<td><div class="bar-bg"><div class="bar" style="width:80%;background:#4ade80"></div></div>
+    <span class="v">554.0 ms</span></td>
+<td class="num">607.5</td>
+<td><div class="bar-bg"><div class="bar" style="width:39%;background:#facc15"></div></div>
+    <span class="v">246 MB</span></td>
+<td class="num">9.2 MB</td>
+<td class="num" style="color:#4ade80">
+    95%</td>
+<td class="num">1.0000</td>
+<td class="num">0.564</td>
+</tr></tbody></table>
+
+<div class="note">
+<b>Embedding</b>: bir ürünün 7 parçasını vektöre çevirme süresi ·
+<b>Sorgu</b>: sorgu embed + index arama toplam süresi ·
+<b>p95</b>: sorguların %95'i bu sürenin altında ·
+<b>Model RAM</b>: model belleğe yüklendiğinde artan bellek ·
+<b>Self-Ret.</b>: index'teki bir ürünü sorgu olarak verince kendini
+#1 sırada bulma oranı — kalite göstergesi ·
+<b>Self Skor</b>: kendini bulduğundaki benzerlik skoru (1.0 ideal) ·
+<b>Konsensüs</b>: diğer modellerle komşu örtüşmesi (Jaccard) —
+yüksekse model diğerleriyle aynı sonuçları buluyor
+</div>
+</div>
+
+<footer style="color:var(--muted);font-size:.78rem;text-align:center;
+margin-top:24px">Laptop Finder · Benchmark · 13.08.2026 14:29</footer>
+</body></html>
